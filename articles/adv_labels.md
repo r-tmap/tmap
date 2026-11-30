@@ -48,7 +48,7 @@ chain* are tried, in this order:
     at most 45 degrees (Madagascar, Mozambique);
 3.  `"shrink"`: the font size is decreased, down to 70% (Benin, Malawi);
 4.  `"move"`: the label is moved outside, into free space, with a leader
-    line (Gambia, Guinea-Bissau, Rwanda, Lesotho);
+    line (Gambia, Rwanda, Lesotho);
 5.  `"drop"`: the label is dropped.
 
 The steps are cumulative: a rotated label is also tried with wrapped
@@ -79,20 +79,23 @@ There are also a few presets:
 |----|----|
 | `"auto"` | the default, [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) |
 | `"inside"` | labels never leave their polygon: wrap, rotate, shrink, or drop |
-| `"callout"` | labels that do not fit are moved to a column next to the map |
+| `"callout"` | labels that do not fit are moved to columns in the free space of the map |
 | `"none"` | labels are placed at the centroids, as with [`tm_text()`](https://r-tmap.github.io/tmap/reference/tm_text.md) |
 
 ## Moving labels outside
 
-The `"move"` step places a label in free space: not on top of other
-polygons, labels, or the label spots of other features. The leader line
-does not cross other leader lines or labels. With `move = "free"` (the
-default), the nearest free spot is used, at most 15 label heights away
-(or 25 if there is no free spot within 15 label heights). Labels that
-cannot be moved are tried again with their text wrapped in two lines
-(“Guinea-Bissau”). With `move = "column"` (as in the preset
-`"callout"`), the labels are stacked in a column at the left or right
-side of the map, whichever is nearest:
+The `"move"` step places a label in free space: not on top of or right
+next to other polygons, and not on top of other labels or the label
+spots of other features. The leader line does not cross or run close to
+other leader lines, labels, or the label spots of other moved labels.
+With `move = "free"` (the default), the nearest free spot is used, at
+most 15 label heights away (or 25 if there is no free spot within 15
+label heights). Labels that cannot be moved are tried again with their
+text wrapped in two lines (“Guinea-Bissau” in the map below). With
+`move = "column"` (as in the preset `"callout"`), the free space of the
+map is analyzed for places where labels can be stacked in columns.
+Labels of nearby features share a column, and leader lines are kept
+short and preferably do not run over other polygons:
 
 ``` r
 
@@ -228,14 +231,25 @@ tm_shape(metro) +
 
 ## Overview
 
-| argument | function | meaning |
+The placement of labels is specified with
+[`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md),
+which is passed on to the `placement` argument of
+[`opt_tm_labels()`](https://r-tmap.github.io/tmap/reference/tm_text.md),
+and the leader lines with
+[`tm_leader()`](https://r-tmap.github.io/tmap/reference/tm_leader.md),
+which is passed on to its `leader` argument. The arguments `short` and
+`priority` are data arguments of
+[`tm_labels()`](https://r-tmap.github.io/tmap/reference/tm_text.md)
+itself.
+
+| function | argument | meaning |
 |----|----|----|
-| `fallback` | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | ordered steps for labels that do not fit: `"abbreviate"`, `"wrap"`, `"rotate"`, `"shrink"`, `"move"`, and finally `"drop"` or `"overlap"` |
-| `rotate.max` | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | maximum rotation (degrees) |
-| `shrink.min` | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | smallest font scale factor |
-| `move` | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `"free"`, `"column"`, or a side |
-| `move.max` | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | maximum fraction of labels that are moved |
-| `gap` | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | distance between points and their labels |
-| `method` | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `"greedy"`, `"SANN"`, or `"GA"` (point labels) |
-| `col`, `lwd`, `lty`, `type`, `min.length` | [`tm_leader()`](https://r-tmap.github.io/tmap/reference/tm_leader.md) | leader lines |
-| `short`, `priority` | [`tm_labels()`](https://r-tmap.github.io/tmap/reference/tm_text.md) | short texts and priority (data variables) |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `fallback` | ordered steps for labels that do not fit: `"abbreviate"`, `"wrap"`, `"rotate"`, `"shrink"`, `"move"`, and finally `"drop"` or `"overlap"` |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `rotate.max` | maximum rotation (degrees) |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `shrink.min` | smallest font scale factor |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `move` | `"free"`, `"column"`, or a side |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `move.max` | maximum fraction of labels that are moved |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `gap` | distance between points and their labels |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `method` | `"greedy"`, `"SANN"`, or `"GA"` (point labels) |
+| [`tm_leader()`](https://r-tmap.github.io/tmap/reference/tm_leader.md) | `col`, `lwd`, `lty`, `type`, `min.length` | leader lines |
+| [`tm_labels()`](https://r-tmap.github.io/tmap/reference/tm_text.md) | `short`, `priority` | short texts and priority (data variables) |

@@ -156,7 +156,8 @@ tried in the given order. Labels are placed in the order of their <code>priority
 
 <dt id="arg-move">move<a class="anchor" aria-label="anchor" href="#arg-move"></a></dt>
 <dd><p>where labels are moved to by the <code>"move"</code> step: <code>"free"</code> (the nearest free space around the label's
-feature), <code>"column"</code> (stacked in a column at the left or right, whichever side of the map is nearest), or a
+feature), <code>"column"</code> (stacked in columns where the map has free space; labels of nearby features share a
+column), or a
 side: <code>"left"</code>, <code>"right"</code> (stacked in a column), <code>"top"</code>, or <code>"bottom"</code> (in a row). Labels that do not fit
 in a column or row are placed as with <code>"free"</code>.</p></dd>
 
@@ -187,8 +188,9 @@ optimization of <code>car::pointLabel()</code> (as in tmap 4.0-4.4), in which ca
 <li><p><code>"wrap"</code>: break the text into two or three lines at spaces.</p></li>
 <li><p><code>"rotate"</code>: rotate the text along the main axis of the polygon (at most <code>rotate.max</code> degrees). Polygons only.</p></li>
 <li><p><code>"shrink"</code>: decrease the font size down to <code>shrink.min</code> times the original size.</p></li>
-<li><p><code>"move"</code>: place the label outside its polygon, in free space (not on top of polygons or other labels), with
-a leader line (see <code><a href="tm_leader.html">tm_leader()</a></code>). Leader lines do not cross each other or other labels. With <code>move = "free"</code>,
+<li><p><code>"move"</code>: place the label outside its polygon, in free space (not on top of or right next to polygons, and not
+on top of other labels), with a leader line (see <code><a href="tm_leader.html">tm_leader()</a></code>). Leader lines do not cross or run close to each
+other, other labels, or the spots of other moved labels. With <code>move = "free"</code>,
 labels are moved at most 15 label heights away; labels that do not fit there are tried again, after all other
 labels have been placed, at most 25 label heights away. Steps after <code>"move"</code> are only tried for labels that cannot
 be moved.</p></li>
@@ -198,7 +200,7 @@ be moved.</p></li>
 </ul><p>Steps are cumulative: e.g. with <code>c("wrap", "rotate")</code>, a rotated label is also tried with wrapped text.</p>
 <p>Instead of a <code>tm_placement()</code> object, the <code>placement</code> argument of <code><a href="tm_text.html">opt_tm_labels()</a></code> also accepts a preset:
 <code>"auto"</code> (the default, <code>tm_placement()</code>), <code>"inside"</code> (labels never leave their polygon),
-<code>"callout"</code> (labels that do not fit are moved to a column next to the map), and <code>"none"</code>
+<code>"callout"</code> (labels that do not fit are moved to columns in the free space of the map), and <code>"none"</code>
 (labels are placed at the natural spot, as with <code><a href="tm_text.html">tm_text()</a></code>).</p>
 <p>In plot mode, all steps are applied. In view mode, labels are placed at their natural spot. Note that moved labels
 need free space within the map frame; use the <code>inner.margins</code> of <code><a href="tm_layout.html">tm_layout()</a></code> to create space if needed.</p>

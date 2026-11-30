@@ -191,24 +191,24 @@ tm_labels_highlighted(
 )
 
 opt_tm_text(
-  points_only = "ifany",
-  point_per = "feature",
-  on_surface = FALSE,
-  shadow = FALSE,
-  shadow.col = NA,
-  shadow.offset.x = 0.05,
-  shadow.offset.y = 0.05,
   halo = FALSE,
   halo.col = NA,
   halo.width = 0.05,
   halo.blur = 0,
   halo.alpha = 0.8,
-  just = "center",
-  along_lines = FALSE,
+  shadow = FALSE,
+  shadow.col = NA,
+  shadow.offset.x = 0.05,
+  shadow.offset.y = 0.05,
   bg.padding = 0.4,
   bg.border = FALSE,
   bg.border.col = "black",
   bg.border.lwd = 1,
+  just = "center",
+  along_lines = FALSE,
+  points_only = "ifany",
+  point_per = "feature",
+  on_surface = FALSE,
   clustering = FALSE,
   point.label = FALSE,
   point.label.gap = 0,
@@ -217,31 +217,31 @@ opt_tm_text(
 )
 
 opt_tm_labels(
-  points_only = "ifany",
-  point_per = "feature",
-  on_surface = FALSE,
-  shadow = FALSE,
-  shadow.col = NA,
-  shadow.offset.x = 0.05,
-  shadow.offset.y = 0.05,
+  placement = "auto",
+  leader = tm_leader(),
   halo = FALSE,
   halo.col = NA,
   halo.width = 0.05,
   halo.blur = 0,
   halo.alpha = 0.8,
-  just = "center",
-  along_lines = TRUE,
+  shadow = FALSE,
+  shadow.col = NA,
+  shadow.offset.x = 0.05,
+  shadow.offset.y = 0.05,
   bg.padding = 0.4,
   bg.border = FALSE,
   bg.border.col = "black",
   bg.border.lwd = 1,
+  just = "center",
+  along_lines = TRUE,
+  points_only = "ifany",
+  point_per = "feature",
+  on_surface = FALSE,
   clustering = FALSE,
   point.label = NA,
   point.label.gap = 0.4,
   point.label.method = "SANN",
-  remove_overlap = FALSE,
-  placement = "auto",
-  leader = tm_leader()
+  remove_overlap = FALSE
 )
 ```
 
@@ -367,41 +367,6 @@ opt_tm_labels(
   default, the priority is determined by the geometry: the area for
   polygons and the text size for points.
 
-- points_only:
-
-  should only point geometries of the shape object (defined in
-  [`tm_shape()`](https://r-tmap.github.io/tmap/reference/tm_shape.md))
-  be plotted? By default `"ifany"`, which means `TRUE` in case a
-  geometry collection is specified.
-
-- point_per:
-
-  specification of how spatial points are mapped when the geometry is a
-  multi line or a multi polygon. One of `"feature"`, `"segment"` or
-  `"largest"`. The first generates a spatial point for every feature,
-  the second for every segment (i.e. subfeature), the third only for the
-  largest segment (subfeature). Note that the last two options can be
-  significant slower.
-
-- on_surface:
-
-  In case of polygons, centroids are computed. Should the points be on
-  the surface? If `TRUE`, which is slower than the default `FALSE`,
-  centroids outside the surface are replaced with points computed with
-  [`sf::st_point_on_surface()`](https://r-spatial.github.io/sf/reference/geos_unary.html).
-
-- shadow:
-
-  Shadow behind the text. Logical.
-
-- shadow.col:
-
-  Color of the shadow.
-
-- shadow.offset.x, shadow.offset.y:
-
-  Shadow offset in line heights
-
 - halo:
 
   Halo behind the text. In plot mode, it is just an outline, in view
@@ -424,21 +389,17 @@ opt_tm_labels(
 
   Alpha transparency of the halo
 
-- just:
+- shadow:
 
-  justification of the text relative to the point coordinates. Either
-  one of the following values: `"left"` , `"right"`, `"center"`,
-  `"bottom"`, and `"top"`, or a vector of two values where first value
-  specifies horizontal and the second value vertical justification.
-  Besides the mentioned values, also numeric values between 0 and 1 can
-  be used. 0 means left justification for the first value and bottom
-  justification for the second value. Note that in view mode, only one
-  value is used.
+  Shadow behind the text. Logical.
 
-- along_lines:
+- shadow.col:
 
-  logical that determines whether labels are rotated along the spatial
-  lines. Only applicable if a spatial lines shape is used.
+  Color of the shadow.
+
+- shadow.offset.x, shadow.offset.y:
+
+  Shadow offset in line heights
 
 - bg.padding:
 
@@ -455,6 +416,45 @@ opt_tm_labels(
 - bg.border.lwd:
 
   Line width of the borders
+
+- just:
+
+  justification of the text relative to the point coordinates. Either
+  one of the following values: `"left"` , `"right"`, `"center"`,
+  `"bottom"`, and `"top"`, or a vector of two values where first value
+  specifies horizontal and the second value vertical justification.
+  Besides the mentioned values, also numeric values between 0 and 1 can
+  be used. 0 means left justification for the first value and bottom
+  justification for the second value. Note that in view mode, only one
+  value is used.
+
+- along_lines:
+
+  logical that determines whether labels are rotated along the spatial
+  lines. Only applicable if a spatial lines shape is used.
+
+- points_only:
+
+  should only point geometries of the shape object (defined in
+  [`tm_shape()`](https://r-tmap.github.io/tmap/reference/tm_shape.md))
+  be plotted? By default `"ifany"`, which means `TRUE` in case a
+  geometry collection is specified.
+
+- point_per:
+
+  specification of how spatial points are mapped when the geometry is a
+  multi line or a multi polygon. One of `"feature"`, `"segment"` or
+  `"largest"`. The first generates a spatial point for every feature,
+  the second for every segment (i.e. subfeature), the third only for the
+  largest segment (subfeature). Note that the last two options can be
+  significant slower.
+
+- on_surface:
+
+  In case of polygons, centroids are computed. Should the points be on
+  the surface? If `TRUE`, which is slower than the default `FALSE`,
+  centroids outside the surface are replaced with points computed with
+  [`sf::st_point_on_surface()`](https://r-spatial.github.io/sf/reference/geos_unary.html).
 
 - clustering:
 

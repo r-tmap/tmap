@@ -194,7 +194,7 @@ the polygon, at most 45 degrees (Madagascar, Mozambique);</li>
 (Benin, Malawi);</li>
 <li>
 <code>"move"</code>: the label is moved outside, into free space,
-with a leader line (Gambia, Guinea-Bissau, Rwanda, Lesotho);</li>
+with a leader line (Gambia, Rwanda, Lesotho);</li>
 <li>
 <code>"drop"</code>: the label is dropped.</li>
 </ol>
@@ -238,7 +238,8 @@ kept:</p>
 </tr>
 <tr class="odd">
 <td><code>"callout"</code></td>
-<td>labels that do not fit are moved to a column next to the map</td>
+<td>labels that do not fit are moved to columns in the free space of the
+map</td>
 </tr>
 <tr class="even">
 <td><code>"none"</code></td>
@@ -253,15 +254,18 @@ kept:</p>
 <h2 id="moving-labels-outside">Moving labels outside<a class="anchor" aria-label="anchor" href="#moving-labels-outside"></a>
 </h2>
 <p>The <code>"move"</code> step places a label in free space: not on top
-of other polygons, labels, or the label spots of other features. The
-leader line does not cross other leader lines or labels. With
-<code>move = "free"</code> (the default), the nearest free spot is used,
-at most 15 label heights away (or 25 if there is no free spot within 15
-label heights). Labels that cannot be moved are tried again with their
-text wrapped in two lines (“Guinea-Bissau”). With
-<code>move = "column"</code> (as in the preset <code>"callout"</code>),
-the labels are stacked in a column at the left or right side of the map,
-whichever is nearest:</p>
+of or right next to other polygons, and not on top of other labels or
+the label spots of other features. The leader line does not cross or run
+close to other leader lines, labels, or the label spots of other moved
+labels. With <code>move = "free"</code> (the default), the nearest free
+spot is used, at most 15 label heights away (or 25 if there is no free
+spot within 15 label heights). Labels that cannot be moved are tried
+again with their text wrapped in two lines (“Guinea-Bissau” in the map
+below). With <code>move = "column"</code> (as in the preset
+<code>"callout"</code>), the free space of the map is analyzed for
+places where labels can be stacked in columns. Labels of nearby features
+share a column, and leader lines are kept short and preferably do not
+run over other polygons:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">Africa</span>, crs <span class="op">=</span> <span class="st">"+proj=robin"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span><span class="st">"HPI"</span>, fill.legend <span class="op">=</span> <span class="fu"><a href="../reference/tm_legend.html">tm_legend_hide</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -378,6 +382,13 @@ mode, since whether a label fits depends on the zoom level.</p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
+<p>The placement of labels is specified with
+<code><a href="../reference/tm_placement.html">tm_placement()</a></code>, which is passed on to the
+<code>placement</code> argument of <code><a href="../reference/tm_text.html">opt_tm_labels()</a></code>, and the
+leader lines with <code><a href="../reference/tm_leader.html">tm_leader()</a></code>, which is passed on to its
+<code>leader</code> argument. The arguments <code>short</code> and
+<code>priority</code> are data arguments of <code><a href="../reference/tm_text.html">tm_labels()</a></code>
+itself.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -385,14 +396,14 @@ mode, since whether a label fits depends on the zoom level.</p>
 <col width="33%">
 </colgroup>
 <thead><tr class="header">
-<th>argument</th>
 <th>function</th>
+<th>argument</th>
 <th>meaning</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>fallback</code></td>
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
+<td><code>fallback</code></td>
 <td>ordered steps for labels that do not fit: <code>"abbreviate"</code>,
 <code>"wrap"</code>, <code>"rotate"</code>, <code>"shrink"</code>,
 <code>"move"</code>, and finally <code>"drop"</code> or
@@ -400,51 +411,51 @@ mode, since whether a label fits depends on the zoom level.</p>
 </td>
 </tr>
 <tr class="even">
-<td><code>rotate.max</code></td>
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
+<td><code>rotate.max</code></td>
 <td>maximum rotation (degrees)</td>
 </tr>
 <tr class="odd">
-<td><code>shrink.min</code></td>
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
+<td><code>shrink.min</code></td>
 <td>smallest font scale factor</td>
 </tr>
 <tr class="even">
-<td><code>move</code></td>
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
+<td><code>move</code></td>
 <td>
 <code>"free"</code>, <code>"column"</code>, or a side</td>
 </tr>
 <tr class="odd">
-<td><code>move.max</code></td>
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
+<td><code>move.max</code></td>
 <td>maximum fraction of labels that are moved</td>
 </tr>
 <tr class="even">
-<td><code>gap</code></td>
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
+<td><code>gap</code></td>
 <td>distance between points and their labels</td>
 </tr>
 <tr class="odd">
-<td><code>method</code></td>
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
+<td><code>method</code></td>
 <td>
 <code>"greedy"</code>, <code>"SANN"</code>, or <code>"GA"</code>
 (point labels)</td>
 </tr>
 <tr class="even">
+<td><code><a href="../reference/tm_leader.html">tm_leader()</a></code></td>
 <td>
 <code>col</code>, <code>lwd</code>, <code>lty</code>,
 <code>type</code>, <code>min.length</code>
 </td>
-<td><code><a href="../reference/tm_leader.html">tm_leader()</a></code></td>
 <td>leader lines</td>
 </tr>
 <tr class="odd">
+<td><code><a href="../reference/tm_text.html">tm_labels()</a></code></td>
 <td>
 <code>short</code>, <code>priority</code>
 </td>
-<td><code><a href="../reference/tm_text.html">tm_labels()</a></code></td>
 <td>short texts and priority (data variables)</td>
 </tr>
 </tbody>

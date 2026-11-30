@@ -45,11 +45,11 @@ tm_placement(
 - move:
 
   where labels are moved to by the `"move"` step: `"free"` (the nearest
-  free space around the label's feature), `"column"` (stacked in a
-  column at the left or right, whichever side of the map is nearest), or
-  a side: `"left"`, `"right"` (stacked in a column), `"top"`, or
-  `"bottom"` (in a row). Labels that do not fit in a column or row are
-  placed as with `"free"`.
+  free space around the label's feature), `"column"` (stacked in columns
+  where the map has free space; labels of nearby features share a
+  column), or a side: `"left"`, `"right"` (stacked in a column),
+  `"top"`, or `"bottom"` (in a row). Labels that do not fit in a column
+  or row are placed as with `"free"`.
 
 - move.max:
 
@@ -92,13 +92,15 @@ The steps of `fallback`:
   original size.
 
 - `"move"`: place the label outside its polygon, in free space (not on
-  top of polygons or other labels), with a leader line (see
+  top of or right next to polygons, and not on top of other labels),
+  with a leader line (see
   [`tm_leader()`](https://r-tmap.github.io/tmap/reference/tm_leader.md)).
-  Leader lines do not cross each other or other labels. With
-  `move = "free"`, labels are moved at most 15 label heights away;
-  labels that do not fit there are tried again, after all other labels
-  have been placed, at most 25 label heights away. Steps after `"move"`
-  are only tried for labels that cannot be moved.
+  Leader lines do not cross or run close to each other, other labels, or
+  the spots of other moved labels. With `move = "free"`, labels are
+  moved at most 15 label heights away; labels that do not fit there are
+  tried again, after all other labels have been placed, at most 25 label
+  heights away. Steps after `"move"` are only tried for labels that
+  cannot be moved.
 
 - `"drop"` or `"overlap"`: the last step, what to do with labels that
   still do not fit: remove them (`"drop"`) or keep them at their natural
@@ -112,8 +114,8 @@ Instead of a `tm_placement()` object, the `placement` argument of
 [`opt_tm_labels()`](https://r-tmap.github.io/tmap/reference/tm_text.md)
 also accepts a preset: `"auto"` (the default, `tm_placement()`),
 `"inside"` (labels never leave their polygon), `"callout"` (labels that
-do not fit are moved to a column next to the map), and `"none"` (labels
-are placed at the natural spot, as with
+do not fit are moved to columns in the free space of the map), and
+`"none"` (labels are placed at the natural spot, as with
 [`tm_text()`](https://r-tmap.github.io/tmap/reference/tm_text.md)).
 
 In plot mode, all steps are applied. In view mode, labels are placed at
