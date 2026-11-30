@@ -84,6 +84,7 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 	gp = gp_to_gpar(gp, sel = "col", o = o, type = "text")
 
 	grbLeader = NULL
+	hj = NULL # horizontal justification per label (NULL: just)
 
 	# label placement (tm_labels, see tm_placement): polygons, and points (method "greedy")
 	if (!is.null(a$placement) && !cp$expanded && n > 0L) {
@@ -106,6 +107,8 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 		if (length(ids)) {
 			a$point.label = FALSE
 			just = c(0.5, 0.5)
+			# wrapped labels: lines closer together than labels (default line height is 1.2)
+			if (is.null(gp$lineheight)) gp$lineheight = 1
 			gp$cex = rep_len(gp$cex, n)
 			angle = rep_len(angle, n)
 			gps_m = split_gp(gp, n)
@@ -123,10 +126,10 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 			pl = if (pmode == "polygons") {
 				placement_polygons(a$placement, polys = pc$polys, anchors = pc$anchors,
 								   radii = pc$radii, text = text[ids], measure = function(txt, i) measure(txt, i),
-								   bbx = bbx, line = lineIn * yIn, short = lab_short[ids], priority = lab_prio[ids])
+								   bbx = bbx, line = lineIn * yIn, short = lab_short[ids], priority = lab_prio[ids], xline = lineIn * xIn)
 			} else {
 				placement_points(a$placement, anchors = coords[ids, 1:2, drop = FALSE], text = text[ids],
-								 measure = function(txt, i) measure(txt, i), bbx = bbx, line = lineIn * yIn,
+								 measure = function(txt, i) measure(txt, i), bbx = bbx, line = lineIn * yIn, xline = lineIn * xIn,
 								 short = lab_short[ids], priority = lab_prio[ids], cex = gp$cex[ids])
 			}
 
@@ -154,19 +157,36 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 					if (ld$type == "elbow") {
 						# a short horizontal segment at the label (if the leader ends at its left or right edge)
 						wbox = vapply(im, function(i) measure(pl$text[i], i)[1], numeric(1))
-						dxs = L[, 3] - pl$x[im]
-						side = ifelse(abs(abs(dxs) - wbox / 2) < 1e-9 * max(1, abs(dxs)), sign(dxs), 0)
-						ex = L[, 3] + side * 0.5 * lineIn * xIn
-						xs = rbind(L[, 1], ex, L[, 3])
-						ys = rbind(L[, 2], L[, 4], L[, 4])
-						grbLeader = grid::polylineGrob(x = grid::unit(as.vector(xs), "native"), y = grid::unit(as.vector(ys), "native"),
-													   id = rep(seq_along(im), each = 3),
+						lns = placement_leader_lines(L, xlab = pl$x[im], wlab = wbox, type = "elbow",
+													 stub = 0.5 * lineIn * xIn,
+													 polys = if (pmode == "polygons") pc$polys else NULL,
+													 own = im, radii = if (pmode == "polygons") pc$radii[im] else NULL,
+													 ylab = pl$y[im])
+						co = do.call(rbind, lns)
+						grbLeader = grid::polylineGrob(x = grid::unit(co[, 1], "native"), y = grid::unit(co[, 2], "native"),
+													   id = rep(seq_along(lns), vapply(lns, nrow, integer(1))),
 													   gp = grid::gpar(col = lcol, lwd = ld$lwd * o$scale_down, lty = ld$lty))
 					} else {
 						grbLeader = grid::segmentsGrob(x0 = grid::unit(L[, 1], "native"), y0 = grid::unit(L[, 2], "native"),
 													   x1 = grid::unit(L[, 3], "native"), y1 = grid::unit(L[, 4], "native"),
 													   gp = grid::gpar(col = lcol, lwd = ld$lwd * o$scale_down, lty = ld$lty))
 					}
+				}
+			}
+
+			# moved labels of multiple lines are aligned at the side of their leader line (as the labels in a column)
+			ml = which(pl$moved & grepl("\n", pl$text, fixed = TRUE))
+			if (length(ml)) {
+				wml = vapply(ml, function(i) measure(pl$text[i], i)[1], numeric(1))
+				pad = 0.125 * lineIn * xIn * gp$cex[ids[ml]]
+				dxl = pl$leader[ml, 3] - pl$x[ml]
+				at_side = abs(abs(dxl) - wml / 2) < 1e-9 * pmax(1, abs(dxl))
+				ml = ml[at_side]
+				if (length(ml)) {
+					sgn = sign(dxl[at_side])
+					hj = rep(just[1], n)
+					hj[ids[ml]] = ifelse(sgn < 0, 0, 1)
+					pl$x[ml] = pl$x[ml] + sgn * (wml[at_side] / 2 - pad[at_side])
 				}
 			}
 
@@ -182,6 +202,7 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 				coords = coords[keep, , drop = FALSE]
 				text = text[keep]
 				angle = angle[keep]
+				if (!is.null(hj)) hj = hj[keep]
 				bgcol = rep_len(bgcol, n)[keep]
 				bgcol_alpha = rep_len(bgcol_alpha, n)[keep]
 				gp = structure(lapply(unclass(gp), function(x) if (length(x) == n) x[keep] else x), class = "gpar")
@@ -204,9 +225,11 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 		# character string or a language object, both accepted by textGrob()
 		text_dec = lapply(text, decode_expr)
 
-		grobTextList = mapply(function(txt, x , y, gp, a) {
-			grid::textGrob(x = grid::unit(x, "native"), y = grid::unit(y, "native"), label = txt, gp = gp, rot = a, just = just) #, name = paste0("text_", id))
-		}, text_dec, coords[,1], coords[,2], gps, angle, SIMPLIFY = FALSE, USE.NAMES = FALSE)
+		hjv = if (is.null(hj)) rep(just[1], n) else hj
+
+		grobTextList = mapply(function(txt, x , y, gp, a, h) {
+			grid::textGrob(x = grid::unit(x, "native"), y = grid::unit(y, "native"), label = txt, gp = gp, rot = a, just = c(h, just[2])) #, name = paste0("text_", id))
+		}, text_dec, coords[,1], coords[,2], gps, angle, hjv, SIMPLIFY = FALSE, USE.NAMES = FALSE)
 
 		if (with_shadow_halo) {
 			gp_sh = gp
@@ -217,7 +240,7 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 				gp_sh$col = ifelse(is.na(a$shadow.col), ifelse(is_light(gp$col), "#000000", "#FFFFFF"), a$shadow.col)
 			}
 			gps_sh = split_gp(gp_sh, n)
-			grobTextShList = mapply(function(x, y, txt, g, ai) {
+			grobTextShList = mapply(function(x, y, txt, g, ai, h) {
 				if (a$halo) {
 					offsets <- rbind(
 						c(-1, 0),
@@ -243,16 +266,16 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 								   label = txt,
 								   gp = g,
 								   rot = ai,
-								   just = just)
+								   just = c(h, just[2]))
 				} else {
 					grid::textGrob(x = grid::unit(x + a$shadow.offset.x * xIn * lineIn * g$cex, "native"),
 								   y = grid::unit(y -  a$shadow.offset.y * yIn * lineIn * g$cex, "native"),
 								   label = txt,
 								   gp = g,
 								   rot = ai,
-								   just = just)
+								   just = c(h, just[2]))
 				}
-			}, coords[,1], coords[,2], text_dec, gps_sh, angle, SIMPLIFY = FALSE, USE.NAMES = FALSE)
+			}, coords[,1], coords[,2], text_dec, gps_sh, angle, hjv, SIMPLIFY = FALSE, USE.NAMES = FALSE)
 		} else {
 			grobTextShList = NULL
 		}
@@ -268,7 +291,7 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 				convertWidth(grobWidth(grb), "inch", valueOnly = TRUE)
 			}, FUN.VALUE = numeric(1), USE.NAMES = FALSE) * xIn
 
-			justx <- .5 - just[1]
+			justx <- .5 - hjv
 			justy <- .5 - just[2]
 
 			#tGX <- grobText$x + unit(tGW * justx, "native")
@@ -374,7 +397,8 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 		grb = grid::grobTree(do.call(grid::gList, do.call(c, do.call(mapply, c(list(FUN = list, SIMPLIFY = FALSE, USE.NAMES = FALSE), grobTextAll2)))))
 
 	} else {
-		grobText = grid::textGrob(x = grid::unit(coords[,1], "native"), y = grid::unit(coords[,2], "native"), label = decode_expr_vec(text), gp = gp, name = paste0("text_", id), rot = angle)
+		grobText = grid::textGrob(x = grid::unit(coords[,1], "native"), y = grid::unit(coords[,2], "native"), label = decode_expr_vec(text), gp = gp, name = paste0("text_", id), rot = angle,
+								  hjust = if (is.null(hj)) 0.5 else hj)
 		grb = grid::grobTree(gList(grobText))
 	}
 

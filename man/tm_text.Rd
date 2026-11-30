@@ -192,24 +192,24 @@ tm_labels_highlighted(
 )
 
 opt_tm_text(
-  points_only = "ifany",
-  point_per = "feature",
-  on_surface = FALSE,
-  shadow = FALSE,
-  shadow.col = NA,
-  shadow.offset.x = 0.05,
-  shadow.offset.y = 0.05,
   halo = FALSE,
   halo.col = NA,
   halo.width = 0.05,
   halo.blur = 0,
   halo.alpha = 0.8,
-  just = "center",
-  along_lines = FALSE,
+  shadow = FALSE,
+  shadow.col = NA,
+  shadow.offset.x = 0.05,
+  shadow.offset.y = 0.05,
   bg.padding = 0.4,
   bg.border = FALSE,
   bg.border.col = "black",
   bg.border.lwd = 1,
+  just = "center",
+  along_lines = FALSE,
+  points_only = "ifany",
+  point_per = "feature",
+  on_surface = FALSE,
   clustering = FALSE,
   point.label = FALSE,
   point.label.gap = 0,
@@ -218,31 +218,31 @@ opt_tm_text(
 )
 
 opt_tm_labels(
-  points_only = "ifany",
-  point_per = "feature",
-  on_surface = FALSE,
-  shadow = FALSE,
-  shadow.col = NA,
-  shadow.offset.x = 0.05,
-  shadow.offset.y = 0.05,
+  placement = "auto",
+  leader = tm_leader(),
   halo = FALSE,
   halo.col = NA,
   halo.width = 0.05,
   halo.blur = 0,
   halo.alpha = 0.8,
-  just = "center",
-  along_lines = TRUE,
+  shadow = FALSE,
+  shadow.col = NA,
+  shadow.offset.x = 0.05,
+  shadow.offset.y = 0.05,
   bg.padding = 0.4,
   bg.border = FALSE,
   bg.border.col = "black",
   bg.border.lwd = 1,
+  just = "center",
+  along_lines = TRUE,
+  points_only = "ifany",
+  point_per = "feature",
+  on_surface = FALSE,
   clustering = FALSE,
   point.label = NA,
   point.label.gap = 0.4,
   point.label.method = "SANN",
-  remove_overlap = FALSE,
-  placement = "auto",
-  leader = tm_leader()
+  remove_overlap = FALSE
 )
 }
 \arguments{
@@ -298,18 +298,6 @@ no blending. See the "Layer blending" section for the supported values.}
 
 \item{priority}{(\code{tm_labels()} only) name of the data variable that determines the priority of the labels: labels with a higher priority are placed first (and therefore get the best positions, and are dropped last). By default, the priority is determined by the geometry: the area for polygons and the text size for points.}
 
-\item{points_only}{should only point geometries of the shape object (defined in \code{\link[=tm_shape]{tm_shape()}}) be plotted? By default \code{"ifany"}, which means \code{TRUE} in case a geometry collection is specified.}
-
-\item{point_per}{specification of how spatial points are mapped when the geometry is a multi line or a multi polygon. One of \code{"feature"}, \code{"segment"} or \code{"largest"}. The first generates a spatial point for every feature, the second for every segment (i.e. subfeature), the third only for the largest segment (subfeature). Note that the last two options can be significant slower.}
-
-\item{on_surface}{In case of polygons, centroids are computed. Should the points be on the surface? If \code{TRUE}, which is slower than the default \code{FALSE}, centroids outside the surface are replaced with points computed with \code{\link[sf:st_point_on_surface]{sf::st_point_on_surface()}}.}
-
-\item{shadow}{Shadow behind the text. Logical.}
-
-\item{shadow.col}{Color of the shadow.}
-
-\item{shadow.offset.x, shadow.offset.y}{Shadow offset in line heights}
-
 \item{halo}{Halo behind the text. In plot mode, it is just an outline, in view mode also a subtle glow.}
 
 \item{halo.col}{Color of the halo.}
@@ -320,9 +308,11 @@ no blending. See the "Layer blending" section for the supported values.}
 
 \item{halo.alpha}{Alpha transparency of the halo}
 
-\item{just}{justification of the text relative to the point coordinates. Either one of the following values: \code{"left"} , \code{"right"}, \code{"center"}, \code{"bottom"}, and \code{"top"}, or a vector of two values where first value specifies horizontal and the second value vertical justification. Besides the mentioned values, also numeric values between 0 and 1 can be used. 0 means left justification for the first value and bottom justification for the second value. Note that in view mode, only one value is used.}
+\item{shadow}{Shadow behind the text. Logical.}
 
-\item{along_lines}{logical that determines whether labels are rotated along the spatial lines. Only applicable if a spatial lines shape is used.}
+\item{shadow.col}{Color of the shadow.}
+
+\item{shadow.offset.x, shadow.offset.y}{Shadow offset in line heights}
 
 \item{bg.padding}{The padding of the background in terms of line heights.}
 
@@ -331,6 +321,16 @@ no blending. See the "Layer blending" section for the supported values.}
 \item{bg.border.col}{Color of the borders}
 
 \item{bg.border.lwd}{Line width of the borders}
+
+\item{just}{justification of the text relative to the point coordinates. Either one of the following values: \code{"left"} , \code{"right"}, \code{"center"}, \code{"bottom"}, and \code{"top"}, or a vector of two values where first value specifies horizontal and the second value vertical justification. Besides the mentioned values, also numeric values between 0 and 1 can be used. 0 means left justification for the first value and bottom justification for the second value. Note that in view mode, only one value is used.}
+
+\item{along_lines}{logical that determines whether labels are rotated along the spatial lines. Only applicable if a spatial lines shape is used.}
+
+\item{points_only}{should only point geometries of the shape object (defined in \code{\link[=tm_shape]{tm_shape()}}) be plotted? By default \code{"ifany"}, which means \code{TRUE} in case a geometry collection is specified.}
+
+\item{point_per}{specification of how spatial points are mapped when the geometry is a multi line or a multi polygon. One of \code{"feature"}, \code{"segment"} or \code{"largest"}. The first generates a spatial point for every feature, the second for every segment (i.e. subfeature), the third only for the largest segment (subfeature). Note that the last two options can be significant slower.}
+
+\item{on_surface}{In case of polygons, centroids are computed. Should the points be on the surface? If \code{TRUE}, which is slower than the default \code{FALSE}, centroids outside the surface are replaced with points computed with \code{\link[sf:st_point_on_surface]{sf::st_point_on_surface()}}.}
 
 \item{clustering}{in interactive modes (e.g. \code{"view"} mode), should clustering be applied at lower zoom levels? Either \code{FALSE} (default), \code{TRUE}, or a mode specific specification, e.g. for \code{"view"} mode \code{\link[leaflet:markerClusterOptions]{markerClusterOptions}}.}
 

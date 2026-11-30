@@ -151,3 +151,88 @@ test_that("point_per = 'largest' works for lines", {
 	named = aggregate(r["strokelwd"], by = list(name = r$name), FUN = max)
 	expect_no_error(print(tm_shape(named) + tm_labels("name", options = opt_tm_labels(point_per = "largest"))))
 })
+
+test_that("leader lines end at the middle of the label side and keep distance", {
+	rect = c(2, 0, 4, 1)
+	expect_equal(placement_rect_attach(rect, c(0, -1)), c(2, 0.5))
+	expect_equal(placement_rect_attach(rect, c(6, 1.5)), c(4, 0.5))
+	expect_equal(placement_rect_attach(rect, c(3, -3)), c(3, 0))
+	# steeper than 60 degrees: nearest point
+	expect_equal(placement_rect_attach(rect, c(1.5, -3)), c(2, 0))
+	# the steepness as drawn (x units larger than y units)
+	expect_equal(placement_rect_attach(rect, c(0, -1), asp = 3), c(2, 0))
+	a = rbind(c(0, 0, 10, 0))
+	expect_true(placement_segments_near(a, c(5, 0.1, 5, 3), tol = 0.2))
+	expect_false(placement_segments_near(a, c(5, 1, 5, 3), tol = 0.2))
+})
+
+test_that("elbow leader lines: straight into the polygon, or straight if that crosses fewer polygons", {
+	poly = sf::st_polygon(list(rbind(c(0, 0), c(2, 0), c(2, 4), c(0, 4), c(0, 0))))
+	# label at the left, close to the polygon: horizontal line into the polygon, ending above the anchor
+	L = rbind(c(1, 1, -0.2, 3))
+	ln = placement_leader_lines(L, xlab = -1.2, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly), own = 1)[[1]]
+	expect_equal(nrow(ln), 2L)
+	expect_equal(ln[1, ], c(1, 3))
+	# horizontal line that only touches a thin part of the polygon: further towards the anchor
+	thin = sf::st_polygon(list(rbind(c(0, 0), c(2, 0), c(2, 3.05), c(0, 3.05), c(0, 0))))
+	ln = placement_leader_lines(L, xlab = -1.2, wlab = 2, type = "elbow", stub = 0.5, polys = list(thin), own = 1,
+								radii = 1)[[1]]
+	expect_equal(nrow(ln), 2L)
+	expect_lt(ln[1, 2], 3)
+	# label further away: elbow
+	L = rbind(c(1, 1, -3, 3))
+	ln = placement_leader_lines(L, xlab = -4, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly), own = 1)[[1]]
+	expect_equal(nrow(ln), 3L)
+	expect_equal(ln[2, ], c(-2.5, 3))
+	# no elbow if the leader ends at a corner of the label (not at the middle of its side)
+	ln = placement_leader_lines(L, xlab = -4, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly), own = 1,
+								ylab = 2.7)[[1]]
+	expect_equal(nrow(ln), 2L)
+	# unless the elbow crosses another polygon that the straight line does not
+	other = sf::st_polygon(list(rbind(c(-2.8, 2.95), c(-2.7, 2.95), c(-2.7, 3.05), c(-2.8, 3.05), c(-2.8, 2.95))))
+	ln = placement_leader_lines(L, xlab = -4, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly, other), own = 1)[[1]]
+	expect_equal(nrow(ln), 2L)
+	# straight
+	ln = placement_leader_lines(L, xlab = -4, wlab = 2, type = "straight", stub = 0.5, polys = list(poly), own = 1)[[1]]
+	expect_equal(nrow(ln), 2L)
+})
+
+test_that("the free space grid blocks land with a margin", {
+	sq = sf::st_polygon(list(rbind(c(0, 0), c(4, 0), c(4, 4), c(0, 4), c(0, 0))))
+	g = placement_grid(list(placement_edges(sq)), bb = c(-5, -5, 9, 9), cs = 0.5, margin = 1)
+	expect_false(placement_grid_free(g, rbind(c(1, 1, 2, 2))))
+	expect_false(placement_grid_free(g, rbind(c(4.2, 1, 6, 2))))
+	expect_true(placement_grid_free(g, rbind(c(5.5, 1, 7, 2))))
+	expect_false(placement_grid_free(g, rbind(c(8, 1, 10, 2))))
+	f = placement_grid_foreign(g, rbind(c(-2, 2, 6, 2)), own = 2)
+	expect_true(f >= 4 && f <= 5)
+	expect_equal(placement_grid_foreign(g, rbind(c(-2, 2, 6, 2)), own = 1), 0)
+})
+
+test_that("labels are moved into columns where there is free space", {
+	big = sf::st_polygon(list(rbind(c(0, 0), c(10, 0), c(10, 10), c(0, 10), c(0, 0))))
+	t1 = sf::st_polygon(list(rbind(c(9, 6), c(9.5, 6), c(9.5, 6.5), c(9, 6.5), c(9, 6))))
+	t2 = sf::st_polygon(list(rbind(c(9, 4), c(9.5, 4), c(9.5, 4.5), c(9, 4.5), c(9, 4))))
+	polys = list(big, t1, t2)
+	anchors = rbind(c(5, 5), c(9.25, 6.25), c(9.25, 4.25))
+	measure = function(txt, i) c(2, 0.5)
+	pl = placement_polygons(tm_placement(move = "column", move.max = 1), polys, anchors, radii = c(5, 0.25, 0.25),
+							text = c("A", "B", "C"), measure = measure, bbx = c(xmin = -1, ymin = -1, xmax = 16, ymax = 11),
+							line = 0.5)
+	expect_equal(pl$moved, c(FALSE, TRUE, TRUE))
+	# in one column at the right, at the same x
+	expect_equal(pl$x[2], pl$x[3])
+	expect_gt(pl$x[2] - 1, 10)
+})
+
+test_that("moved labels next to each other are aligned in one column afterwards", {
+	poly = sf::st_polygon(list(rbind(c(8, -1), c(12, -1), c(12, 3), c(8, 3), c(8, -1))))
+	anchors = rbind(c(10, 0), c(10, 2))
+	wh = rbind(c(2, 0.8), c(2, 0.8))
+	xe = c(5, 4)
+	res = list(x = xe - 1, y = c(0, 2), leader = cbind(anchors, xe, c(0, 2)), text = c("a", "b"), wh = wh)
+	out = placement_consolidate(anchors, res, list(list(), list()), matrix(numeric(0), ncol = 4),
+								list(placement_edges(poly)), c(-10, -5, 15, 5), line = 1)
+	expect_equal(out$x[1] + 1, out$x[2] + 1)
+	expect_equal(out$leader[1, 3], out$leader[2, 3])
+})
