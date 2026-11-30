@@ -41,7 +41,7 @@ tm_mouse_coordinates(stack, position, group_id, z)
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 ## See also
 

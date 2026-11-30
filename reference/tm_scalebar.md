@@ -128,7 +128,7 @@ tm_scalebar(
 
 - frame.alpha:
 
-  frame alpha transparancy
+  frame alpha transparency
 
 - frame.lwd:
 
@@ -145,7 +145,7 @@ tm_scalebar(
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 ## See also
 

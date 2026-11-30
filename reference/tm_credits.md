@@ -126,7 +126,7 @@ tm_credits(
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 - ...:
 

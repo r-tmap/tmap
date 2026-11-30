@@ -143,7 +143,7 @@ tm_shape(World) +
   tm_polygons() +
   tm_bubbles(size = "pop_est",
     size.scale = tm_scale_continuous_volume(values = c(0, 2)))
-#> [plot mode] fit legend/component: Some legend items or map compoments do not
+#> [plot mode] fit legend/component: Some legend items or map components do not
 #> fit well, and are therefore rescaled.
 #> ℹ Set the tmap option `component.autoscale = FALSE` to disable rescaling.
 

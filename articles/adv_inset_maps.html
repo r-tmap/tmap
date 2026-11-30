@@ -180,7 +180,7 @@ are map components (see <a href="https://r-tmap.github.io/tmap/articles/basics_c
 <span>    <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span></span>
 <span>        fill <span class="op">=</span> <span class="st">"edu_appl_sci"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/tm_title.html">tm_title</a></span><span class="op">(</span><span class="st">"Population share with (applied) university degree in 2022"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="../reference/tm_credits.html">tm_credits</a></span><span class="op">(</span><span class="st">"Statistics Netherlands (CBS)"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>    <span class="fu"><a href="../reference/tm_credits.html">tm_credits</a></span><span class="op">(</span><span class="st">"Statistics Netherlands (CBS)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/tm_minimap.html">tm_minimap</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"top"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">[tip]</span> Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.</span></span>
 <span><span class="co">#&gt; Linking to GEOS 3.14.1, GDAL 3.12.2, PROJ 9.7.1; sf_use_s2() is FALSE</span></span>
@@ -207,7 +207,7 @@ package <a href="https://r-tmap.github.io/tmap.mapgl/"><strong>tmap.mapgl</stron
 <h2 id="inset-maps">Inset maps<a class="anchor" aria-label="anchor" href="#inset-maps"></a>
 </h2>
 <p>Inset (zoomed in) maps are only implemented in <code>"plot"</code>
-mode, because this feature is less usefull in interactive modes
+mode, because this feature is less useful in interactive modes
 (<code>"view"</code>, <code>"maplibre"</code> and <code>"mapbox"</code>)
 because of the user’s ability to zoom in.</p>
 <p>The function <code><a href="../reference/tm_inset.html">tm_inset()</a></code> is general purpose. It can
@@ -238,7 +238,7 @@ the corresponding bounding box.</p>
 <span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">NLD_muni</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/tm_polygons.html">tm_borders</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_title.html">tm_title</a></span><span class="op">(</span><span class="st">"Population share with (applied) university degree in 2022"</span><span class="op">)</span> <span class="op">+</span></span>
-<span><span class="fu"><a href="../reference/tm_credits.html">tm_credits</a></span><span class="op">(</span><span class="st">"Statistics Netherlands (CBS)"</span><span class="op">)</span> <span class="op">+</span> </span>
+<span><span class="fu"><a href="../reference/tm_credits.html">tm_credits</a></span><span class="op">(</span><span class="st">"Statistics Netherlands (CBS)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_title.html">tm_title</a></span><span class="op">(</span><span class="st">"Amsterdam"</span>, size <span class="op">=</span> <span class="fl">0.8</span>, position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"top"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_inset.html">tm_inset</a></span><span class="op">(</span><span class="fu"><a href="https://r-tmap.github.io/tmaptools/reference/bb.html">bb</a></span><span class="op">(</span><span class="st">"Amsterdam"</span><span class="op">)</span>, position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"top"</span><span class="op">)</span>, box_frame.color <span class="op">=</span> <span class="st">"red"</span>, main_frame.color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_title.html">tm_title</a></span><span class="op">(</span><span class="st">"The Hague"</span>, size <span class="op">=</span> <span class="fl">0.8</span>, position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"top"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -256,7 +256,7 @@ tmap object.</p>
 <code class="sourceCode R"><span><span class="va">NLD_muni</span><span class="op">$</span><span class="va">pop_est_dens</span> <span class="op">=</span> <span class="va">NLD_muni</span><span class="op">$</span><span class="va">population</span> <span class="op">/</span> <span class="va">NLD_muni</span><span class="op">$</span><span class="va">area</span></span>
 <span></span>
 <span><span class="va">tm_NLD</span> <span class="op">=</span> <span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">NLD_muni</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"pop_est_dens"</span>, </span>
+<span>    <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"pop_est_dens"</span>,</span>
 <span>                fill.legend <span class="op">=</span> <span class="fu"><a href="../reference/tm_legend.html">tm_legend_hide</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>                fill.scale <span class="op">=</span> <span class="fu"><a href="../reference/tm_scale_continuous.html">tm_scale_continuous_sqrt</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"viridis"</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6500</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                col <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
@@ -264,7 +264,7 @@ tmap object.</p>
 <span>    <span class="fu"><a href="../reference/tm_polygons.html">tm_borders</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"pop_est_dens"</span>, </span>
+<span>    <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"pop_est_dens"</span>,</span>
 <span>                col <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>                fill.scale <span class="op">=</span> <span class="fu"><a href="../reference/tm_scale_continuous.html">tm_scale_continuous_sqrt</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"viridis"</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6500</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/tm_inset.html">tm_inset</a></span><span class="op">(</span><span class="va">tm_NLD</span>, position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"bottom"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>

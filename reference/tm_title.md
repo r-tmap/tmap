@@ -84,7 +84,7 @@ tm_title_out(text, ..., position = tm_pos_out("center", "top"))
 
 - frame.alpha:
 
-  frame alpha transparancy
+  frame alpha transparency
 
 - frame.lwd:
 
@@ -136,7 +136,7 @@ tm_title_out(text, ..., position = tm_pos_out("center", "top"))
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 - ...:
 

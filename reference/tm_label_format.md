@@ -67,11 +67,11 @@ tm_label_format(
 
 - big.num.abbr:
 
-  Vector that defines whether and which abbrevations are used for large
+  Vector that defines whether and which abbreviations are used for large
   numbers. It is a named numeric vector, where the name indicated the
   abbreviation, and the number the magnitude (in terms on numbers of
   zero). Numbers are only abbrevation when they are large enough. Set it
-  to `NA` to disable abbrevations. The default is
+  to `NA` to disable abbreviations. The default is
   `c("mln" = 6, "bln" = 9)`. For layers where `style` is set to `log10`
   or `log10_pretty`, the default is `NA`.
 
@@ -121,7 +121,7 @@ tm_label_format(
 
 - html.escape:
 
-  Logical that determins whther HTML code is escaped in the popups in
+  Logical that determines whether HTML code is escaped in the popups in
   view mode. By default `TRUE`. If set to `FALSE` HTML code can be
   added, e.g. to added white space via `&nbsp;`.
 

@@ -144,7 +144,7 @@ The new package `tmap.mapgl` offers two new modes, `"mapbox"` and
 library(tmap.mapgl)
 ```
 
-### Rotate bewteen modes
+### Rotate between modes
 
 When more than two modes are loaded (now four),
 [`rtm()`](https://r-tmap.github.io/tmap/reference/tmap_mode.md) can be

@@ -12,7 +12,7 @@ Components are non-spatial parts of the plots:
   [`tm_scalebar()`](https://r-tmap.github.io/tmap/reference/tm_scalebar.md)
   and
   [`tm_compass()`](https://r-tmap.github.io/tmap/reference/tm_compass.md)
-- legends: specified with the `.legend` compoments in the data layer
+- legends: specified with the `.legend` components in the data layer
   functions
   (e.g. [`tm_polygons()`](https://r-tmap.github.io/tmap/reference/tm_polygons.md)).
 
@@ -94,7 +94,7 @@ tm_shape(NLD_muni) +
     fill.legend = tm_legend(position = c("left", "top"))) +
 tm_credits("Statistics Netherlands (CBS)") +
 tm_compass(type = "8star") +
-tm_scalebar() + 
+tm_scalebar() +
 tm_components(c("tm_legend", "tm_credits"), position = c("left", "top"), bg.color = "grey95") +
 tm_components(c("tm_compass", "tm_scalebar"), position = c("left", "bottom"))
 ```

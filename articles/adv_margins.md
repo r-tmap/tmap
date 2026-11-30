@@ -3,13 +3,13 @@
 ## Design mode
 
 tmap offers a special **design mode**, which can be enabled via
-`tmap_design_mode`. Bolow the same map, but the second time with this
+`tmap_design_mode`. Below the same map, but the second time with this
 design mode enabled:
 
 ``` r
 
 (tm = tm_shape(NLD_muni) +
-  tm_polygons(fill = "employment_rate", 
+  tm_polygons(fill = "employment_rate",
     fill.legend = tm_legend(position = tm_pos_in("left", "top"))) +
    tm_compass(position = tm_pos_in("right", "bottom")) +
    tm_scalebar(position = tm_pos_in("left", "bottom")))
@@ -109,7 +109,7 @@ The meta margins is the space dedicated for map components that are
 outside the map (see [vignette about component
 positions](https://r-tmap.github.io/tmap/articles/adv_positions#cell-h-and-cell-v).
 The value of the right-handside meta margin 0.15 in this example means
-that 15 percent of the total device width is used for the ouside
+that 15 percent of the total device width is used for the outside
 components (in this example the legend), shown in the **green** box. If
 not specified, for single maps this is calculated automatically, using
 the other margins and the map component sizes. If there are no outside

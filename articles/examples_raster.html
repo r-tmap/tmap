@@ -183,14 +183,14 @@
 <div class="section level2">
 <h2 id="example-1">Example 1<a class="anchor" aria-label="anchor" href="#example-1"></a>
 </h2>
-<p>first plot - a NDVI image in false color with a brewer pallete</p>
+<p>first plot - a NDVI image in false color with a brewer palette</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ndvi</span> <span class="op">=</span> <span class="va">ndvi_terra</span> <span class="co"># or ndivi_stars</span></span>
 <span></span>
 <span><span class="co"># scale the data to get image in [-1..1] range</span></span>
 <span><span class="va">ndvi</span> <span class="op">=</span> <span class="va">ndvi</span> <span class="op">*</span> <span class="fl">0.0001</span></span>
 <span></span>
-<span><span class="co"># plot using brewer "RdYlGn" pallete</span></span>
+<span><span class="co"># plot using brewer "RdYlGn" palette</span></span>
 <span><span class="fu">tmap</span><span class="fu">::</span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">ndvi</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">tmap</span><span class="fu">::</span><span class="fu"><a href="../reference/tm_raster.html">tm_raster</a></span><span class="op">(</span></span>
 <span>        col.scale <span class="op">=</span> <span class="fu">tmap</span><span class="fu">::</span><span class="fu"><a href="../reference/tm_scale_continuous.html">tm_scale_continuous</a></span><span class="op">(</span></span>
@@ -232,11 +232,11 @@
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clc2018_poznan</span> <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="st">"https://github.com/Nowosad/comparing-spatial-patterns-2024/raw/refs/heads/main/data/clc2018_poznan.tif"</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">clc2018_poznan</span><span class="op">)</span> <span class="op">+</span> </span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">clc2018_poznan</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/tm_raster.html">tm_raster</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="examples_raster_files/figure-html/unnamed-chunk-11-1.png" alt="" width="100%"></p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">clc2018_poznan</span><span class="op">)</span> <span class="op">+</span> </span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">clc2018_poznan</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="../reference/tm_raster.html">tm_raster</a></span><span class="op">(</span>col.legend <span class="op">=</span> <span class="fu"><a href="../reference/tm_legend.html">tm_legend</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Land cover"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="examples_raster_files/figure-html/unnamed-chunk-12-1.png" alt="" width="100%"></p>
 </div>

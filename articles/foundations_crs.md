@@ -28,11 +28,11 @@ east/west.
 
 ``` r
 
-tm_shape(World, 
+tm_shape(World,
     bbox = "FULL",
     crs = "+proj=ortho +lat_0=30 +lon_0=0") +
   tm_polygons() +
-tm_style("natural") + 
+tm_style("natural") +
 tm_layout(earth_boundary = TRUE) +
 tm_graticules(n.x = 20, n.y = 10, col = "black", lwd = 2, labels.show = FALSE) +
 tm_xlab("Longitudes", size = 1.1) +tm_ylab("Latitudes", size = 1.1)
@@ -76,7 +76,7 @@ World_polygons$area = sf::st_area(World_polygons)
 
 tm_shape(World_polygons) +
   tm_cartogram_ncont(size = "area", fill = "gold", options = opt_tm_cartogram_ncont(expansion = 0.4)) +
-tm_title("Polygons shrinked to real area sizes")
+tm_title("Polygons shrunk to real area sizes")
 #> Warning: tm_cartogram requires projected coordinates, not longlat degrees. A
 #> projected CRS can be specified in tm_shape (argument crs)
 #> Cartogram in progress...
@@ -117,7 +117,7 @@ Atlas of The World.
 ``` r
 
 # vector of world map projections
-world_projs = c("wintri", "robin", paste0("eck", 1:6), 
+world_projs = c("wintri", "robin", paste0("eck", 1:6),
   "moll", paste0("wag", 1:7), "eqearth")
 
 # create a tmap for each of them

@@ -136,7 +136,7 @@ tm_shape(NLD_muni) +
 tm_title("Population share with (applied) university degree in 2022") +
 tm_credits("Statistics Netherlands (CBS)", position = c("left", "bottom")) +
 tm_scalebar()
-#> [plot mode] fit legend/component: Some legend items or map compoments do not
+#> [plot mode] fit legend/component: Some legend items or map components do not
 #> fit well, and are therefore rescaled.
 #> ℹ Set the tmap option `component.autoscale = FALSE` to disable rescaling.
 ```

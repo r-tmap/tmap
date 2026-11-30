@@ -49,7 +49,7 @@ Reading with the `stars` package
 
 ## Example 1
 
-first plot - a NDVI image in false color with a brewer pallete
+first plot - a NDVI image in false color with a brewer palette
 
 ``` r
 
@@ -58,7 +58,7 @@ ndvi = ndvi_terra # or ndivi_stars
 # scale the data to get image in [-1..1] range
 ndvi = ndvi * 0.0001
 
-# plot using brewer "RdYlGn" pallete
+# plot using brewer "RdYlGn" palette
 tmap::tm_shape(ndvi) +
     tmap::tm_raster(
         col.scale = tmap::tm_scale_continuous(
@@ -113,7 +113,7 @@ clc2018_poznan = rast("https://github.com/Nowosad/comparing-spatial-patterns-202
 
 ``` r
 
-tm_shape(clc2018_poznan) + 
+tm_shape(clc2018_poznan) +
     tm_raster()
 ```
 
@@ -121,7 +121,7 @@ tm_shape(clc2018_poznan) +
 
 ``` r
 
-tm_shape(clc2018_poznan) + 
+tm_shape(clc2018_poznan) +
     tm_raster(col.legend = tm_legend(title = "Land cover"))
 ```
 

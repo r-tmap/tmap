@@ -94,7 +94,7 @@ tm_inset(
 
 - frame.alpha:
 
-  frame alpha transparancy
+  frame alpha transparency
 
 - frame.lwd:
 
@@ -145,7 +145,7 @@ tm_inset(
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 ## See also
 
@@ -195,7 +195,7 @@ if (requireNamespace("ggplot2")) {
 }
 #> Warning: Removed 20 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
-#> [plot mode] fit legend/component: Some legend items or map compoments do not
+#> [plot mode] fit legend/component: Some legend items or map components do not
 #> fit well, and are therefore rescaled.
 #> ℹ Set the tmap option `component.autoscale = FALSE` to disable rescaling.
 ```

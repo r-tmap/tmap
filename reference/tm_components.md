@@ -97,7 +97,7 @@ tm_components(
 
 - frame.alpha:
 
-  frame alpha transparancy
+  frame alpha transparency
 
 - frame.lwd:
 

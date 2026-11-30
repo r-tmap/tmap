@@ -147,7 +147,7 @@ tm_legend_bivariate(
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 - title.color:
 
@@ -220,7 +220,7 @@ tm_legend_bivariate(
 
 - frame.alpha:
 
-  frame alpha transparancy
+  frame alpha transparency
 
 - frame.lwd:
 

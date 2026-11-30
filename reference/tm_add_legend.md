@@ -78,7 +78,7 @@ tm_add_legend(
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 ## See also
 

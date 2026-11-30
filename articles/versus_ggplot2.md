@@ -1,6 +1,6 @@
 # tmap versus: ggplot2
 
-## Choropleth Map comparision
+## Choropleth Map comparison
 
 An example of how the default output of `tmap` compares with `ggplot2`.
 
@@ -57,14 +57,14 @@ tm_shape(World, crs = "+proj=eqearth") +
     col = "grey20",
     lwd = 1,
     fill.scale = tm_scale_continuous(values = "pu_gn", midpoint = 35),
-    fill.legend = tm_legend(reverse = TRUE, 
-      frame = FALSE, 
-      item.height = 2.25, 
-      item.width = 1.8, 
-      position = tm_pos_out(pos.v = "center"), 
-      na.show = FALSE, 
-      ticks = list(c(0, 0.1), c(0.9, 1)), 
-      ticks.col = "white", 
+    fill.legend = tm_legend(reverse = TRUE,
+      frame = FALSE,
+      item.height = 2.25,
+      item.width = 1.8,
+      position = tm_pos_out(pos.v = "center"),
+      na.show = FALSE,
+      ticks = list(c(0, 0.1), c(0.9, 1)),
+      ticks.col = "white",
       col = "white")) +
 tm_layout(frame = FALSE, outer.margins = 0)
 ```

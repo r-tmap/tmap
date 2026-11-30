@@ -5,7 +5,7 @@
 Mapview is an excellent R package for interactive maps. Although the
 packages have a lot in common, the focus is different:
 
-- tmap focusses on thematic mapping with a syntax that is based on the
+- tmap focuses on thematic mapping with a syntax that is based on the
   [grammar of
   graphics](https://r-tmap.github.io/tmap/articles/11_foundations_gg)
   and is therefore popular for education purposes;
@@ -71,11 +71,11 @@ tm_shape(World) +
     col_alpha = 0.9,
     fill.legend = tm_legend(
       title = "World - HPI",
-      position = c("right", "top"), 
+      position = c("right", "top"),
       fill_alpha = 1),
     fill.scale = tm_scale_continuous(values = "viridis", n = 7, value.na = "#BEBEBE")
-  ) + 
-tm_basemap(c("CartoDB.Positron", "CartoDB.DarkMatter", 
+  ) +
+tm_basemap(c("CartoDB.Positron", "CartoDB.DarkMatter",
   "OpenStreetMap", "Esri.WorldImagery", "OpenTopoMap"))
 #> [basemaps] CARTO now requires an API key for its basemaps; without one, tiles
 #> are shown with a "API KEY REQUIRED" watermark. Set it via `tm_basemap(..., api

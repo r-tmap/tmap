@@ -93,7 +93,7 @@ s + tm_polygons(
       title = "Happy Planet Index", 
       orientation = "landscape", 
       width = 60))
-#> [plot mode] fit legend/component: Some legend items or map compoments do not
+#> [plot mode] fit legend/component: Some legend items or map components do not
 #> fit well, and are therefore rescaled.
 #> ℹ Set the tmap option `component.autoscale = FALSE` to disable rescaling.
 ```

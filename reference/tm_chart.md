@@ -93,7 +93,7 @@ tm_chart_heatmap(position, group_id, width, height, stack, z, ...)
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 - ...:
 

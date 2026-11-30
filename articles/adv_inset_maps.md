@@ -32,7 +32,7 @@ tm_shape(NLD_muni) +
     tm_polygons(
         fill = "edu_appl_sci") +
     tm_title("Population share with (applied) university degree in 2022") +
-    tm_credits("Statistics Netherlands (CBS)") + 
+    tm_credits("Statistics Netherlands (CBS)") +
     tm_minimap(position = c("left", "top"))
 #> [tip] Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.
 #> Linking to GEOS 3.14.1, GDAL 3.12.2, PROJ 9.7.1; sf_use_s2() is FALSE
@@ -64,8 +64,8 @@ and `"mapbox"` via the extension package
 ## Inset maps
 
 Inset (zoomed in) maps are only implemented in `"plot"` mode, because
-this feature is less usefull in interactive modes (`"view"`,
-`"maplibre"` and `"mapbox"`) because of the user’s ability to zoom in.
+this feature is less useful in interactive modes (`"view"`, `"maplibre"`
+and `"mapbox"`) because of the user’s ability to zoom in.
 
 The function
 [`tm_inset()`](https://r-tmap.github.io/tmap/reference/tm_inset.md) is
@@ -102,7 +102,7 @@ tm_shape(NLD_dist) +
 tm_shape(NLD_muni) +
     tm_borders() +
 tm_title("Population share with (applied) university degree in 2022") +
-tm_credits("Statistics Netherlands (CBS)") + 
+tm_credits("Statistics Netherlands (CBS)") +
 tm_title("Amsterdam", size = 0.8, position = c("left", "top")) +
 tm_inset(bb("Amsterdam"), position = c("left", "top"), box_frame.color = "red", main_frame.color = "red") +
 tm_title("The Hague", size = 0.8, position = c("left", "top")) +
@@ -122,7 +122,7 @@ object.
 NLD_muni$pop_est_dens = NLD_muni$population / NLD_muni$area
 
 tm_NLD = tm_shape(NLD_muni) +
-    tm_polygons(fill = "pop_est_dens", 
+    tm_polygons(fill = "pop_est_dens",
                 fill.legend = tm_legend_hide(),
                 fill.scale = tm_scale_continuous_sqrt(values = "viridis", limits = c(0, 6500)),
                 col = NULL) +
@@ -130,7 +130,7 @@ tm_NLD = tm_shape(NLD_muni) +
     tm_borders()
 
 tm_shape(World) +
-    tm_polygons(fill = "pop_est_dens", 
+    tm_polygons(fill = "pop_est_dens",
                 col = "black",
                 fill.scale = tm_scale_continuous_sqrt(values = "viridis", limits = c(0, 6500))) +
     tm_inset(tm_NLD, position = c("left", "bottom")) +

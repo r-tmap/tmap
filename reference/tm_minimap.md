@@ -88,7 +88,7 @@ tm_minimap(
 
 - frame.alpha:
 
-  frame alpha transparancy
+  frame alpha transparency
 
 - frame.lwd:
 
@@ -113,7 +113,7 @@ tm_minimap(
 - z:
 
   z index, e.g. the place of the component relative to the other
-  componets
+  components
 
 - ...:
 

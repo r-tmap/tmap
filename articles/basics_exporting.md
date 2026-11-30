@@ -132,7 +132,7 @@ Much larger (1.5):
 tmap_save(tm, filename = "world.png", width = 7, height = 4, dpi = 300, scale = 1.5)
 ```
 
-    #> [plot mode] fit legend/component: Some legend items or map compoments do not
+    #> [plot mode] fit legend/component: Some legend items or map components do not
     #> fit well, and are therefore rescaled.
     #> ℹ Set the tmap option `component.autoscale = FALSE` to disable rescaling.
 

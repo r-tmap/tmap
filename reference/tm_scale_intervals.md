@@ -70,7 +70,7 @@ tm_scale_intervals(
 - interval.closure:
 
   value that determines whether where the intervals are closed: `"left"`
-  or `"right"`. If `as.count = TRUE`, `inverval.closure` is always set
+  or `"right"`. If `as.count = TRUE`, `interval.closure` is always set
   to `"left"`.
 
 - label.style:
