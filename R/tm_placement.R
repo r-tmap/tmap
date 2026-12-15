@@ -24,10 +24,15 @@
 #'
 #' Steps are cumulative: e.g. with `c("wrap", "rotate")`, a rotated label is also tried with wrapped text.
 #'
-#' Instead of a `tm_placement()` object, the `placement` argument of [opt_tm_labels()] also accepts a preset:
-#' `"auto"` (the default, `tm_placement()`), `"inside"` (labels never leave their polygon),
-#' `"callout"` (labels that do not fit are moved to columns in the free space of the map), and `"none"`
-#' (labels are placed at the natural spot, as with [tm_text()]).
+#' Instead of a `tm_placement()` object, the `placement` argument of [opt_tm_labels()] also accepts one of these
+#' presets:
+#'
+#' * `"auto"` (the default): `tm_placement()`. Labels that do not fit are wrapped, rotated, shrunk, or moved to the
+#'   nearest free space, and otherwise dropped.
+#' * `"inside"`: `tm_placement(fallback = c("wrap", "rotate", "shrink", "drop"))`. Labels never leave their polygon.
+#' * `"callout"`: `tm_placement(move = "column")`. Labels that do not fit are moved to columns in the free space of
+#'   the map.
+#' * `"none"`: no placement. Labels are placed at their natural spot, as with [tm_text()].
 #'
 #' In plot mode, all steps are applied. In view mode, labels are placed at their natural spot. Note that moved labels
 #' need free space within the map frame; use the `inner.margins` of [tm_layout()] to create space if needed.
@@ -40,9 +45,10 @@
 #'   column), or a
 #'   side: `"left"`, `"right"` (stacked in a column), `"top"`, or `"bottom"` (in a row). Labels that do not fit
 #'   in a column or row are placed as with `"free"`.
-#' @param move.max maximum fraction of labels that are moved by the `"move"` step. If more labels do not fit inside
-#'   their polygons (as in maps with many small polygons), no labels are moved, since the many leader lines would
-#'   clutter the map. Set it to 1 to move labels regardless.
+#' @param move.max maximum fraction of labels that may be moved by the `"move"` step. If more labels do not fit
+#'   inside their polygons, no labels are moved. By default (1), there is no limit: every label that does not fit is
+#'   moved if there is a clean spot for it, and dropped otherwise. Use e.g. 0.25 to keep maps with many small
+#'   polygons free of leader lines.
 #' @param gap distance between points and their labels, in line heights. Points only.
 #' @param method method to place point labels: `"greedy"` (default) places the labels in the order of their priority
 #'   at the first position that is free; `"SANN"` (simulated annealing) and `"GA"` (genetic algorithm) use the
@@ -55,7 +61,7 @@ tm_placement = function(fallback = c("wrap", "rotate", "shrink", "move", "drop")
 						rotate.max = 45,
 						shrink.min = 0.7,
 						move = "free",
-						move.max = 0.25,
+						move.max = 1,
 						gap = 0.4,
 						method = "greedy") {
 	steps = c("abbreviate", "wrap", "rotate", "shrink", "move", "drop", "overlap")
@@ -121,6 +127,25 @@ message_placement = function(text, info = NULL, id) {
 	msg = c(paste("{.field [labels]}", text), if (!is.null(info)) c(i = info))
 	cli::cli_inform(msg, .frequency = "regularly", .frequency_id = paste0("placement_", id))
 	invisible(NULL)
+}
+
+# Progress bar of label placement: returns a function(f) that sets the fraction done (NULL: done). The bar is only
+# shown if the placement takes more than 5 seconds (and messages are shown). The bar belongs to the frame env of the
+# caller (cli closes it when that function exits)
+placement_progress = function(env = parent.frame()) {
+	if (!isTRUE(get("tmapOptions", envir = .TMAP)$show.messages)) return(function(f) NULL)
+	old = options(cli.progress_show_after = 5)
+	id = cli::cli_progress_bar("Placing labels", total = 100, clear = TRUE, .envir = env,
+								format = "Placing labels {cli::pb_bar} {cli::pb_percent}")
+	options(old)
+	function(f) {
+		if (is.null(f)) {
+			cli::cli_progress_done(id = id, .envir = env)
+		} else {
+			cli::cli_progress_update(set = min(100, round(100 * f)), id = id, .envir = env)
+		}
+		invisible(NULL)
+	}
 }
 
 # Resolve the placement argument of opt_tm_labels: a preset or a tm_placement object. NULL means no placement.
@@ -499,6 +524,9 @@ placement_move_variants = function(placement, ids, anchors, text, measure, polys
 	leaders = matrix(numeric(0), ncol = 4)
 	obst0 = obst
 	todo = seq_len(n)
+	# progress bar, shown only if moving the labels takes more than 5 seconds; f: fraction done
+	progress = placement_progress()
+	on.exit(progress(NULL), add = TRUE)
 	for (pass in 1:2) {
 		if (!length(todo)) break
 		txts = if (pass == 1L) text[ids[todo]] else vapply(text[ids[todo]], function(t) {
@@ -511,7 +539,8 @@ placement_move_variants = function(placement, ids, anchors, text, measure, polys
 		if (!length(todo)) break
 		wh = t(vapply(seq_along(todo), function(k) measure(txts[k], ids[todo[k]]), numeric(2)))
 		mv = placement_move(placement, anchors[ids[todo], , drop = FALSE], wh, polys, edges, obst, bbx, line, own = ids[todo],
-							pts = anchors[-ids[todo], , drop = FALSE], priority = priority[ids[todo]], leaders = leaders, xline = xline)
+							pts = anchors[-ids[todo], , drop = FALSE], priority = priority[ids[todo]], leaders = leaders, xline = xline,
+							progress = function(f) progress(if (pass == 1L) 0.7 * f else 0.7 + 0.2 * f))
 		ok = !is.na(mv$x)
 		k = todo[ok]
 		res$x[k] = mv$x[ok]
@@ -531,7 +560,8 @@ placement_move_variants = function(placement, ids, anchors, text, measure, polys
 			txts = c(text[ids[k]], utils::head(placement_wrap_variants(text[ids[k]]), 1))
 			lapply(txts, function(tx) list(text = tx, wh = measure(tx, ids[k])))
 		})
-		res = placement_consolidate(anchors[ids, , drop = FALSE], res, variants, obst0, edges, bbx, line, xline)
+		res = placement_consolidate(anchors[ids, , drop = FALSE], res, variants, obst0, edges, bbx, line, xline,
+									progress = function(f) progress(0.9 + 0.1 * f))
 	}
 	res
 }
@@ -541,7 +571,7 @@ placement_move_variants = function(placement, ids, anchors, text, measure, polys
 # (if possible, with their text in one line, or else wrapped in two lines).
 #   anchors: anchors of the moved labels; res: as returned by placement_move_variants; variants: for each label, a
 #   list of alternative texts (list(text, wh)) for labels that are not placed; obst: the labels placed inside
-placement_consolidate = function(anchors, res, variants, obst, edges, bbx, line, xline = line) {
+placement_consolidate = function(anchors, res, variants, obst, edges, bbx, line, xline = line, progress = function(f) NULL) {
 	n = nrow(anchors)
 	bb = unname(c(bbx[1], bbx[2], bbx[3], bbx[4]))
 	gap = 0.5 * line
@@ -707,7 +737,10 @@ placement_consolidate = function(anchors, res, variants, obst, edges, bbx, line,
 		if (a < b && s[a] == s[b] && abs(xe[a] - xe[b]) <= max(res$wh[pl[c(a, b)], 1]) &&
 			abs(res$y[pl[a]] - res$y[pl[b]]) - sum(res$wh[pl[c(a, b)], 2]) / 2 <= 2 * line) cl[cl == cl[b]] = cl[a]
 	}
-	for (cid in unique(cl)) {
+	cids = unique(cl)
+	for (ic in seq_along(cids)) {
+		cid = cids[ic]
+		progress((ic - 1) / length(cids))
 		m = pl[cl == cid]
 		sc = s[cl == cid][1]
 		# x of the column: the x of one of the labels, or slightly nudged
@@ -717,7 +750,12 @@ placement_consolidate = function(anchors, res, variants, obst, edges, bbx, line,
 		# first, labels that could not be placed are added (the nearest first), then the column is only aligned
 		drop = which(is.na(res$x))
 		cy = mean(res$y[m])
-		drop = drop[order((anchors[drop, 1] - xes[1])^2 + (anchors[drop, 2] - cy)^2)]
+		dd = sqrt((anchors[drop, 1] - xes[1])^2 + (anchors[drop, 2] - cy)^2)
+		# only nearby labels (at most twice as far as the longest leader line of the column), the nearest 10
+		lmax = max(sqrt((res$leader[m, 3] - res$leader[m, 1])^2 + (res$leader[m, 4] - res$leader[m, 2])^2), 5 * line)
+		drop = drop[dd <= 2 * lmax]
+		dd = dd[dd <= 2 * lmax]
+		drop = utils::head(drop[order(dd)], 10L)
 		for (j in drop) {
 			for (v in variants[[j]]) {
 				r0 = res
@@ -747,6 +785,16 @@ placement_rects = function(cx, cy, w, h) cbind(cx - w / 2, cy - h / 2, cx + w / 
 # Which rectangles of a overlap with any rectangle of b
 placement_rects_overlap = function(a, b) {
 	if (!nrow(b) || !nrow(a)) return(rep(FALSE, nrow(a)))
+	if (as.numeric(nrow(a)) * nrow(b) <= 1e6) {
+		ov = outer(a[, 1], b[, 3], "<") & outer(a[, 3], b[, 1], ">") & outer(a[, 2], b[, 4], "<") & outer(a[, 4], b[, 2], ">")
+		return(rowSums(ov) > 0)
+	}
+	if (nrow(b) <= nrow(a)) {
+		# (loop over the shorter of the two)
+		out = rep(FALSE, nrow(a))
+		for (j in seq_len(nrow(b))) out = out | (a[, 1] < b[j, 3] & a[, 3] > b[j, 1] & a[, 2] < b[j, 4] & a[, 4] > b[j, 2])
+		return(out)
+	}
 	vapply(seq_len(nrow(a)), function(i) {
 		any(a[i, 1] < b[, 3] & a[i, 3] > b[, 1] & a[i, 2] < b[, 4] & a[i, 4] > b[, 2])
 	}, logical(1))
@@ -871,6 +919,10 @@ placement_segments_cross = function(a, s) {
 # Does segment s (x0, y0, x1, y1) intersect any of the rectangles (xmin, ymin, xmax, ymax)? (Liang-Barsky clipping)
 placement_segment_hits_rects = function(s, rects, each = FALSE) {
 	if (!nrow(rects)) return(if (each) logical(0) else FALSE)
+	# only the rectangles that overlap the bounding box of the segment
+	near = rects[, 1] <= max(s[1], s[3]) & rects[, 3] >= min(s[1], s[3]) & rects[, 2] <= max(s[2], s[4]) & rects[, 4] >= min(s[2], s[4])
+	if (!any(near)) return(if (each) near else FALSE)
+	rects = rects[near, , drop = FALSE]
 	dx = s[3] - s[1]
 	dy = s[4] - s[2]
 	t0 = rep(0, nrow(rects))
@@ -888,7 +940,10 @@ placement_segment_hits_rects = function(s, rects, each = FALSE) {
 	clip(dx, rects[, 3] - s[1])
 	clip(-dy, s[2] - rects[, 2])
 	clip(dy, rects[, 4] - s[2])
-	if (each) t0 < t1 else any(t0 < t1)
+	if (each) {
+		near[near] = t0 < t1
+		near
+	} else any(t0 < t1)
 }
 
 # Free space grid of the panel: a matrix of blocked cells (rows: y from bottom to top; columns: x from left to
@@ -966,13 +1021,16 @@ placement_grid_idx = function(g, rects) {
 	c2 = ceiling((rects[, 3] - g$bb[1]) / g$cs - 1e-9)
 	r1 = floor((rects[, 2] - g$bb[2]) / g$cs + 1e-9) + 1L
 	r2 = ceiling((rects[, 4] - g$bb[2]) / g$cs - 1e-9)
-	out = c1 < 1L | r1 < 1L | c2 > g$nx | r2 > g$ny
+	# (the grid may extend beyond the panel at the right and top, by less than one cell)
+	eps = 1e-9 * g$cs
+	out = c1 < 1L | r1 < 1L | c2 > g$nx | r2 > g$ny | rects[, 3] > g$bb[3] + eps | rects[, 4] > g$bb[4] + eps
 	cbind(c1 = pmax(1L, c1), c2 = pmin(g$nx, pmax(c2, c1)), r1 = pmax(1L, r1), r2 = pmin(g$ny, pmax(r2, r1)), out = out)
 }
 
 # Block the cells of rectangles
 placement_grid_block = function(g, rects) {
 	if (!nrow(rects)) return(g)
+	g$S = NULL
 	ix = placement_grid_idx(g, rects)
 	for (i in seq_len(nrow(ix))) {
 		if (ix[i, "c1"] > ix[i, "c2"] || ix[i, "r1"] > ix[i, "r2"]) next
@@ -981,11 +1039,17 @@ placement_grid_block = function(g, rects) {
 	g
 }
 
+# Summed area table of the blocked cells (stored as g$S in a grid that does not change, so that it is computed once)
+placement_grid_sat = function(g) {
+	S = matrix(0L, g$ny + 1L, g$nx + 1L)
+	S[-1, -1] = t(apply(apply(g$B, 2, cumsum), 1, cumsum))
+	S
+}
+
 # Are the rectangles completely free (and inside the panel)?
 placement_grid_free = function(g, rects) {
 	if (!nrow(rects)) return(logical(0))
-	S = matrix(0L, g$ny + 1L, g$nx + 1L)
-	S[-1, -1] = t(apply(apply(g$B, 2, cumsum), 1, cumsum))
+	S = if (is.null(g$S)) placement_grid_sat(g) else g$S
 	ix = placement_grid_idx(g, rects)
 	cnt = S[cbind(ix[, "r2"] + 1L, ix[, "c2"] + 1L)] - S[cbind(ix[, "r1"], ix[, "c2"] + 1L)] -
 		S[cbind(ix[, "r2"] + 1L, ix[, "c1"])] + S[cbind(ix[, "r1"], ix[, "c1"])]
@@ -999,11 +1063,12 @@ placement_grid_free = function(g, rects) {
 #   g: the free space grid (land and obstacles blocked); other arguments as in placement_move.
 # Returns x, y, and leader (NA for labels that are not placed in a column).
 placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = function(a, cx, cy, ld) TRUE, xgap = gap,
-								release = function(a) NULL, restore = function(a, saved) NULL) {
+								release = function(a) NULL, restore = function(a, saved) NULL, progress = function(f) NULL) {
 	asp = xgap / gap
 	n = nrow(anchors)
 	res = list(x = rep(NA_real_, n), y = rep(NA_real_, n), leader = matrix(NA_real_, n, 4))
 	cs = g$cs
+	g$S = placement_grid_sat(g)
 	wref = ceiling(stats::quantile(wh[, 1], 0.75, names = FALSE) / cs)
 	hmin = ceiling(min(wh[, 2]) / cs)
 	todo = seq_len(n)
@@ -1030,7 +1095,7 @@ placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = functio
 			if (!length(k)) next
 			c = st[k, 2]
 			xe = if (s == 1) g$bb[1] + (c - 1) * cs else g$bb[1] + c * cs
-			out[[length(out) + 1L]] = cbind(s = s, xe = xe, ylo = g$bb[2] + (st[k, 1] - 1) * cs, yhi = g$bb[2] + (en[k, 1] - 1) * cs)
+			out[[length(out) + 1L]] = cbind(s = s, xe = xe, ylo = g$bb[2] + (st[k, 1] - 1) * cs, yhi = pmin(g$bb[4], g$bb[2] + (en[k, 1] - 1) * cs))
 		}
 		if (length(out)) do.call(rbind, out) else matrix(numeric(0), ncol = 4, dimnames = list(NULL, c("s", "xe", "ylo", "yhi")))
 	}
@@ -1053,15 +1118,26 @@ placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = functio
 				bd = bad[[i]][b, ]
 				ok = ok & !(sl[, "s"] == bd[1] & abs(sl[, "xe"] - bd[2]) < wh[i, 1] & sl[, "ylo"] < bd[4] & sl[, "yhi"] > bd[3])
 			}
+			# (the cost is at least d, so slots with d > lim are not possible)
+			ok = ok & d <= lim[i]
 			if (any(ok)) {
 				k = which(ok)
-				f = placement_grid_foreign(g, cbind(anchors[i, 1], anchors[i, 2], sl[k, "xe"], ys[k]), own[i])
-				C[a, k] = d[k] + 2 * f
+				# lengths over other polygons, cached per label: they depend only on the end point of the leader line
+				key = paste(sl[k, "xe"], ys[k])
+				f = fcache[[i]][key]
+				new = is.na(f)
+				if (any(new)) {
+					f[new] = placement_grid_foreign(g, cbind(anchors[i, 1], anchors[i, 2], sl[k[new], "xe"], ys[k[new]]), own[i])
+					names(f)[new] = key[new]
+					fcache[[i]] <<- c(fcache[[i]], f[new])
+				}
+				C[a, k] = d[k] + 2 * unname(f)
 				C[a, C[a, ] > lim[i]] = Inf
 			}
 		}
 		C
 	}
+	fcache = replicate(n, numeric(0), simplify = FALSE)
 	tries = rep(0L, n)
 	bad = replicate(n, matrix(numeric(0), ncol = 4), simplify = FALSE)
 	fail = function(ids, slot) {
@@ -1133,6 +1209,7 @@ placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = functio
 			if (length(acc) == length(o)) {
 				for (k in seq_along(o)) set_label(o[k], cx[k], ys[k], xe, s)
 				g <<- grid_without(integer(0))
+				g$S <<- placement_grid_sat(g)
 				return(TRUE)
 			}
 			for (k in acc) release(k)
@@ -1159,8 +1236,17 @@ placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = functio
 		lim = if (phase == 1L) 1.5 * best0 + 4 * gap else 2.5 * best0 + 20 * gap
 		todo = which(is.na(res$x) & is.finite(best0))
 		tries[] = 0L
+		# the search stops when no label has been placed in the last 25 iterations (e.g. on maps with many small
+		# polygons, where most labels cannot be moved)
+		stall = 0L
+		nplaced = sum(!is.na(res$x))
+		n0 = max(1L, length(todo))
 		repeat {
-			if (!length(todo)) break
+			progress((phase - 1 + (n0 - length(todo)) / n0) / 2)
+			if (!length(todo) || stall >= 25L) break
+			np = sum(!is.na(res$x))
+			stall = if (np > nplaced) 0L else stall + 1L
+			nplaced = np
 			sl = slots_of(g)
 			if (!nrow(sl)) break
 			C = cost_of(todo, sl)
@@ -1200,7 +1286,10 @@ placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = functio
 			fr = placement_grid_free(g, rects)
 			for (k in which(fr)) fr[k] = accept(o[k], cx[k], ys[k], c(anchors[o[k], ], xe, ys[k]))
 			for (k in which(fr)) set_label(o[k], cx[k], ys[k], xe, s)
-			if (any(fr)) g = placement_grid_block(g, blk[o[fr], , drop = FALSE])
+			if (any(fr)) {
+				g = placement_grid_block(g, blk[o[fr], , drop = FALSE])
+				g$S = placement_grid_sat(g)
+			}
 			# labels with a conflict (e.g. the leader line would cross another label) are tried at other heights in the
 			# same slot, the nearest first, and else inserted in the column
 			for (k in which(!fr)) {
@@ -1218,6 +1307,7 @@ placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = functio
 							fr[k] = TRUE
 							set_label(i, cx[k], y, xe, s)
 							g = placement_grid_block(g, blk[i, , drop = FALSE])
+							g$S = placement_grid_sat(g)
 							break
 						}
 					}
@@ -1239,8 +1329,11 @@ placement_move_slots = function(anchors, wh, own, g, gap, maxd, accept = functio
 #   obst: matrix of obstacle rectangles; bbx: panel bounding box; line: line height
 #   pts: anchors of the other polygons: a moved label may not cover them (so that it does not hide small features)
 placement_move = function(placement, anchors, wh, polys, edges, obst, bbx, line, own = seq_len(nrow(anchors)), pts = matrix(numeric(0), ncol = 2),
-						  priority = rep(0, nrow(anchors)), leaders = matrix(numeric(0), ncol = 4), xline = line) {
+						  priority = rep(0, nrow(anchors)), leaders = matrix(numeric(0), ncol = 4), xline = line,
+						  progress = function(f) NULL) {
 	n = nrow(anchors)
+	# share of the progress for the columns (the rest is for the free placement)
+	wcol = if (placement$move == "column" && length(polys)) 0.6 else 0
 	res = list(x = rep(NA_real_, n), y = rep(NA_real_, n),
 			   leader = matrix(NA_real_, nrow = n, ncol = 4))
 	if (length(polys)) {
@@ -1335,6 +1428,7 @@ placement_move = function(placement, anchors, wh, polys, edges, obst, bbx, line,
 		cs = max(min(wh[, 2]) / 3, sqrt((bb[3] - bb[1]) * (bb[4] - bb[2]) / 60000))
 		placement_grid(edges, bb, cs, margin = 0.6 * gap)
 	} else NULL
+	if (!is.null(grd)) grd$S = placement_grid_sat(grd)
 
 	if (placement$move != "free") {
 		if (placement$move == "column" && !is.null(grd)) {
@@ -1352,7 +1446,8 @@ placement_move = function(placement, anchors, wh, polys, edges, obst, bbx, line,
 									 placement_grid_block(grd, expand(obst)), gap,
 									 maxd = 0.5 * max(bb[3] - bb[1], bb[4] - bb[2]),
 									 accept = function(a, cx, cy, ld) accept(ids[a], cx, cy, ld), xgap = xgap,
-									 release = function(a) release(ids[a]), restore = function(a, saved) restore(ids[a], saved))
+									 release = function(a) release(ids[a]), restore = function(a, saved) restore(ids[a], saved),
+									 progress = function(f) progress(wcol * f))
 			} else placement_move_column(sd, anchors[ids, , drop = FALSE], wh[ids, , drop = FALSE], e, obst, bb, gap)
 			if (sd == "slots") {
 				# (already checked for conflicts, and added to obst and leaders)
@@ -1411,6 +1506,15 @@ placement_move = function(placement, anchors, wh, polys, edges, obst, bbx, line,
 		# spots of the other features (except those very close to this one)
 		pts_oth = spots_oth(i)
 		maxd = min(0.4 * min(bb[3] - bb[1], bb[4] - bb[2]), fac * h)
+		# only the obstacles, leader lines, and spots within reach (candidate labels and their leader lines)
+		rr = maxd + w + h + tol
+		ax = anchors[i, 1]
+		ay = anchors[i, 2]
+		if (nrow(obst)) obst = obst[obst[, 3] >= ax - rr & obst[, 1] <= ax + rr & obst[, 4] >= ay - rr & obst[, 2] <= ay + rr, , drop = FALSE]
+		if (nrow(leaders)) leaders = leaders[pmax(leaders[, 1], leaders[, 3]) >= ax - rr & pmin(leaders[, 1], leaders[, 3]) <= ax + rr &
+											 	pmax(leaders[, 2], leaders[, 4]) >= ay - rr & pmin(leaders[, 2], leaders[, 4]) <= ay + rr, , drop = FALSE]
+		if (nrow(pts_oth)) pts_oth = pts_oth[abs(pts_oth[, 1] - ax) <= rr & abs(pts_oth[, 2] - ay) <= rr, , drop = FALSE]
+		pts_all = pts_all[abs(pts_all[, 1] - ax) <= rr & abs(pts_all[, 2] - ay) <= rr, , drop = FALSE]
 		cand = expand.grid(a = angs, d = seq(gap, max(gap, maxd), by = gap))
 		ux = cos(cand$a)
 		uy = sin(cand$a)
@@ -1419,7 +1523,13 @@ placement_move = function(placement, anchors, wh, polys, edges, obst, bbx, line,
 		rects = placement_rects(cx, cy, w, h)
 		inpanel = rects[, 1] >= bb[1] & rects[, 3] <= bb[3] & rects[, 2] >= bb[2] & rects[, 4] <= bb[4]
 		ok = which(inpanel)
-		ok = ok[!placement_rects_overlap(rects[ok, , drop = FALSE], obst)]
+		# labels are moved into free space only (not on top of or right next to other polygons)
+		if (!is.null(grd)) {
+			ok = ok[placement_grid_free(grd, rects[ok, , drop = FALSE])]
+		} else if (!is.null(land)) ok = ok[!placement_rects_on_land(rects[ok, , drop = FALSE], land)]
+		if (!length(ok)) return(NULL)
+		# (with some space between the labels)
+		ok = ok[!placement_rects_overlap(rects[ok, , drop = FALSE], expand(obst))]
 		if (length(ok) && nrow(pts_all)) {
 			covers = vapply(ok, function(k) {
 				any(pts_all[, 1] > rects[k, 1] & pts_all[, 1] < rects[k, 3] & pts_all[, 2] > rects[k, 2] & pts_all[, 2] < rects[k, 4])
@@ -1433,11 +1543,6 @@ placement_move = function(placement, anchors, wh, polys, edges, obst, bbx, line,
 			for (r in seq_len(nrow(leaders))) hit = hit | placement_segment_hits_rects(leaders[r, ], rx, each = TRUE)
 			ok = ok[!hit]
 		}
-		if (!length(ok)) return(NULL)
-		# labels are moved into free space only (not on top of or right next to other polygons)
-		if (!is.null(grd)) {
-			ok = ok[placement_grid_free(grd, rects[ok, , drop = FALSE])]
-		} else if (!is.null(land)) ok = ok[!placement_rects_on_land(rects[ok, , drop = FALSE], land)]
 		if (!length(ok)) return(NULL)
 		obst_x = if (nrow(obst)) obst + rep(c(-tol, -tol, tol, tol) / 2, each = nrow(obst)) else obst
 		for (k in ok[order(cand$d[ok])]) {
@@ -1479,7 +1584,9 @@ placement_move = function(placement, anchors, wh, polys, edges, obst, bbx, line,
 	for (fac in c(15, 25)) {
 		ids = which(is.na(res$x))
 		ids = ids[order(-priority[ids])]
-		for (i in ids) {
+		for (j in seq_along(ids)) {
+			i = ids[j]
+			progress(wcol + (1 - wcol) * ((fac == 25) + j / length(ids)) / 2)
 			s = find_spot(i, fac, cur_obst(), cur_leaders())
 			if (!is.null(s)) set_spot(i, s)
 		}

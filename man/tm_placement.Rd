@@ -9,7 +9,7 @@ tm_placement(
   rotate.max = 45,
   shrink.min = 0.7,
   move = "free",
-  move.max = 0.25,
+  move.max = 1,
   gap = 0.4,
   method = "greedy"
 )
@@ -27,9 +27,10 @@ column), or a
 side: \code{"left"}, \code{"right"} (stacked in a column), \code{"top"}, or \code{"bottom"} (in a row). Labels that do not fit
 in a column or row are placed as with \code{"free"}.}
 
-\item{move.max}{maximum fraction of labels that are moved by the \code{"move"} step. If more labels do not fit inside
-their polygons (as in maps with many small polygons), no labels are moved, since the many leader lines would
-clutter the map. Set it to 1 to move labels regardless.}
+\item{move.max}{maximum fraction of labels that may be moved by the \code{"move"} step. If more labels do not fit
+inside their polygons, no labels are moved. By default (1), there is no limit: every label that does not fit is
+moved if there is a clean spot for it, and dropped otherwise. Use e.g. 0.25 to keep maps with many small
+polygons free of leader lines.}
 
 \item{gap}{distance between points and their labels, in line heights. Points only.}
 
@@ -68,10 +69,16 @@ be moved.
 
 Steps are cumulative: e.g. with \code{c("wrap", "rotate")}, a rotated label is also tried with wrapped text.
 
-Instead of a \code{tm_placement()} object, the \code{placement} argument of \code{\link[=opt_tm_labels]{opt_tm_labels()}} also accepts a preset:
-\code{"auto"} (the default, \code{tm_placement()}), \code{"inside"} (labels never leave their polygon),
-\code{"callout"} (labels that do not fit are moved to columns in the free space of the map), and \code{"none"}
-(labels are placed at the natural spot, as with \code{\link[=tm_text]{tm_text()}}).
+Instead of a \code{tm_placement()} object, the \code{placement} argument of \code{\link[=opt_tm_labels]{opt_tm_labels()}} also accepts one of these
+presets:
+\itemize{
+\item \code{"auto"} (the default): \code{tm_placement()}. Labels that do not fit are wrapped, rotated, shrunk, or moved to the
+nearest free space, and otherwise dropped.
+\item \code{"inside"}: \code{tm_placement(fallback = c("wrap", "rotate", "shrink", "drop"))}. Labels never leave their polygon.
+\item \code{"callout"}: \code{tm_placement(move = "column")}. Labels that do not fit are moved to columns in the free space of
+the map.
+\item \code{"none"}: no placement. Labels are placed at their natural spot, as with \code{\link[=tm_text]{tm_text()}}.
+}
 
 In plot mode, all steps are applied. In view mode, labels are placed at their natural spot. Note that moved labels
 need free space within the map frame; use the \code{inner.margins} of \code{\link[=tm_layout]{tm_layout()}} to create space if needed.
