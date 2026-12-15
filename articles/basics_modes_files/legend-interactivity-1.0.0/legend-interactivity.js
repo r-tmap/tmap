@@ -1336,7 +1336,57 @@ function updateResetButton(legendElement, show) {
     var resetBtn = legendElement.querySelector(".legend-reset-btn");
     if (resetBtn) {
         resetBtn.classList.toggle("visible", show);
+        if (legendElement.getAttribute("data-legend-type") === "categorical") {
+            placeResetBesideLastEntry(legendElement, resetBtn, show);
+        }
     }
+}
+
+/**
+ * In a categorical legend the Reset button sits to the right of the last
+ * entry, so showing it never changes the legend's height and no entry moves
+ * up or down, wherever the legend is anchored. The last entry gives up room
+ * on its right for the button; if its label would no longer fit, the legend
+ * widens instead.
+ */
+function placeResetBesideLastEntry(legendElement, resetBtn, show) {
+    var items = legendElement.querySelectorAll(".legend-item");
+    var last = items[items.length - 1];
+    legendElement.style.minWidth = "";
+    if (last) last.style.marginRight = "";
+    if (!show || !last) return;
+
+    var gap = 10;
+    var rowStyle = getComputedStyle(last);
+    var baseMargin = parseFloat(rowStyle.marginRight) || 0;
+    last.style.marginRight = baseMargin + resetBtn.offsetWidth + gap + "px";
+
+    // The label's full width, even where the entry cuts it off.
+    var rowRect = last.getBoundingClientRect();
+    var contentRight = rowRect.left;
+    Array.prototype.forEach.call(last.children, function (child) {
+        if (child.classList.contains("legend-only-btn")) return;
+        var right = child.getBoundingClientRect().right;
+        if (child.classList.contains("legend-text")) {
+            var range = document.createRange();
+            range.selectNodeContents(child);
+            right = range.getBoundingClientRect().right;
+        }
+        contentRight = Math.max(contentRight, right);
+    });
+    var need =
+        contentRight - rowRect.left + (parseFloat(rowStyle.paddingRight) || 0);
+    var short = Math.ceil(need - rowRect.width);
+    if (short > 0) {
+        // the computed width follows the legend's own box-sizing, as
+        // min-width does
+        legendElement.style.minWidth =
+            parseFloat(getComputedStyle(legendElement).width) + short + "px";
+    }
+
+    resetBtn.style.right = getComputedStyle(legendElement).paddingRight;
+    resetBtn.style.top =
+        last.offsetTop + (last.offsetHeight - resetBtn.offsetHeight) / 2 + "px";
 }
 
 /**

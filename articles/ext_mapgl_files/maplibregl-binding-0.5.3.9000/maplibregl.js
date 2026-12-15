@@ -1316,7 +1316,17 @@ function applyPopupClass(popup, spec) {
   if (popup._container && prev && prev !== cls) {
     popup._container.classList.remove(prev);
   }
+  // Also register the class through the Popup's own class list. Mapbox GL
+  // rebuilds the container's classes whenever the popup updates (a map move,
+  // a pointer move), which drops a class added only to the element: a click
+  // popup that stays open would lose its style on the first move.
+  if (prev && prev !== cls && typeof popup.removeClassName === "function") {
+    popup.removeClassName(prev);
+  }
   popup._mapglStyleClass = cls || null;
+  if (cls && typeof popup.addClassName === "function") {
+    popup.addClassName(cls);
+  }
   if (popup._container && cls) {
     popup._container.classList.add(cls);
   }

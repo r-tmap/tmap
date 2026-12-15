@@ -52,8 +52,7 @@ tm_animate_fast(play = "pingpong")
 
 Here, the polygons are only resized while they keep their shape. Most
 labels do not fit inside the shrunk polygons, but there is plenty of
-free space around them. Therefore, labels are moved outside, even when
-many of them do not fit (`move.max = 1`):
+free space around them, so they are moved outside:
 
 ``` r
 
@@ -64,11 +63,10 @@ tm_shape(Africa, crs = "+proj=robin") +
     fill.scale = tm_scale_continuous(values = "cols4all.pu_gn_div", values.range = c(0, 0.5)),
     fill.legend = tm_legend(""),
     options = opt_tm_cartogram_ncont()) +
-  tm_labels("name", col = "auto", size = 0.6,
-    options = opt_tm_labels(placement = tm_placement(move.max = 1))) +
+  tm_labels("name", col = "auto", size = 0.6) +
 tm_title("Income inequality (Gini coefficient)")
 #> Cartogram in progress...
-#> [labels] 2 labels could not be moved outside: not enough free space near their
+#> [labels] 3 labels could not be moved outside: not enough free space near their
 #> features
 #> ℹ Add space around the map with e.g. `tm_layout(inner.margins = c(0.02, 0.1,
 #>   0.02, 0.1))` (bottom, left, top, right)

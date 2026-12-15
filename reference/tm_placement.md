@@ -21,7 +21,7 @@ tm_placement(
   rotate.max = 45,
   shrink.min = 0.7,
   move = "free",
-  move.max = 0.25,
+  move.max = 1,
   gap = 0.4,
   method = "greedy"
 )
@@ -53,10 +53,11 @@ tm_placement(
 
 - move.max:
 
-  maximum fraction of labels that are moved by the `"move"` step. If
-  more labels do not fit inside their polygons (as in maps with many
-  small polygons), no labels are moved, since the many leader lines
-  would clutter the map. Set it to 1 to move labels regardless.
+  maximum fraction of labels that may be moved by the `"move"` step. If
+  more labels do not fit inside their polygons, no labels are moved. By
+  default (1), there is no limit: every label that does not fit is moved
+  if there is a clean spot for it, and dropped otherwise. Use e.g. 0.25
+  to keep maps with many small polygons free of leader lines.
 
 - gap:
 
@@ -112,11 +113,22 @@ is also tried with wrapped text.
 
 Instead of a `tm_placement()` object, the `placement` argument of
 [`opt_tm_labels()`](https://r-tmap.github.io/tmap/reference/tm_text.md)
-also accepts a preset: `"auto"` (the default, `tm_placement()`),
-`"inside"` (labels never leave their polygon), `"callout"` (labels that
-do not fit are moved to columns in the free space of the map), and
-`"none"` (labels are placed at the natural spot, as with
-[`tm_text()`](https://r-tmap.github.io/tmap/reference/tm_text.md)).
+also accepts one of these presets:
+
+- `"auto"` (the default): `tm_placement()`. Labels that do not fit are
+  wrapped, rotated, shrunk, or moved to the nearest free space, and
+  otherwise dropped.
+
+- `"inside"`:
+  `tm_placement(fallback = c("wrap", "rotate", "shrink", "drop"))`.
+  Labels never leave their polygon.
+
+- `"callout"`: `tm_placement(move = "column")`. Labels that do not fit
+  are moved to columns in the free space of the map.
+
+- `"none"`: no placement. Labels are placed at their natural spot, as
+  with
+  [`tm_text()`](https://r-tmap.github.io/tmap/reference/tm_text.md).
 
 In plot mode, all steps are applied. In view mode, labels are placed at
 their natural spot. Note that moved labels need free space within the
@@ -140,8 +152,10 @@ Africa = World[World$continent == "Africa", ]
 tm_shape(Africa, crs = "+proj=robin") +
   tm_polygons("HPI", fill.legend = tm_legend_hide()) +
   tm_labels("name", size = 0.6)
-#> [labels] 25% of the labels do not fit inside their polygons, which is too many
-#> to move outside (see `move.max` of `tm_placement()`)
+#> [labels] 4 labels could not be moved outside: not enough free space near their
+#> features
+#> ℹ Add space around the map with e.g. `tm_layout(inner.margins = c(0.02, 0.1,
+#>   0.02, 0.1))` (bottom, left, top, right)
 #> This message is displayed once every 8 hours.
 
 

@@ -132,7 +132,7 @@ tried in the given order. Labels are placed in the order of their <code>priority
 <span>  rotate.max <span class="op">=</span> <span class="fl">45</span>,</span>
 <span>  shrink.min <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>  move <span class="op">=</span> <span class="st">"free"</span>,</span>
-<span>  move.max <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span>  move.max <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  gap <span class="op">=</span> <span class="fl">0.4</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"greedy"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -163,9 +163,10 @@ in a column or row are placed as with <code>"free"</code>.</p></dd>
 
 
 <dt id="arg-move-max">move.max<a class="anchor" aria-label="anchor" href="#arg-move-max"></a></dt>
-<dd><p>maximum fraction of labels that are moved by the <code>"move"</code> step. If more labels do not fit inside
-their polygons (as in maps with many small polygons), no labels are moved, since the many leader lines would
-clutter the map. Set it to 1 to move labels regardless.</p></dd>
+<dd><p>maximum fraction of labels that may be moved by the <code>"move"</code> step. If more labels do not fit
+inside their polygons, no labels are moved. By default (1), there is no limit: every label that does not fit is
+moved if there is a clean spot for it, and dropped otherwise. Use e.g. 0.25 to keep maps with many small
+polygons free of leader lines.</p></dd>
 
 
 <dt id="arg-gap">gap<a class="anchor" aria-label="anchor" href="#arg-gap"></a></dt>
@@ -198,11 +199,14 @@ be moved.</p></li>
 (<code>"drop"</code>) or keep them at their natural spot with the original size (<code>"overlap"</code>). If neither is specified,
 <code>"overlap"</code> is used.</p></li>
 </ul><p>Steps are cumulative: e.g. with <code>c("wrap", "rotate")</code>, a rotated label is also tried with wrapped text.</p>
-<p>Instead of a <code>tm_placement()</code> object, the <code>placement</code> argument of <code><a href="tm_text.html">opt_tm_labels()</a></code> also accepts a preset:
-<code>"auto"</code> (the default, <code>tm_placement()</code>), <code>"inside"</code> (labels never leave their polygon),
-<code>"callout"</code> (labels that do not fit are moved to columns in the free space of the map), and <code>"none"</code>
-(labels are placed at the natural spot, as with <code><a href="tm_text.html">tm_text()</a></code>).</p>
-<p>In plot mode, all steps are applied. In view mode, labels are placed at their natural spot. Note that moved labels
+<p>Instead of a <code>tm_placement()</code> object, the <code>placement</code> argument of <code><a href="tm_text.html">opt_tm_labels()</a></code> also accepts one of these
+presets:</p><ul><li><p><code>"auto"</code> (the default): <code>tm_placement()</code>. Labels that do not fit are wrapped, rotated, shrunk, or moved to the
+nearest free space, and otherwise dropped.</p></li>
+<li><p><code>"inside"</code>: <code>tm_placement(fallback = c("wrap", "rotate", "shrink", "drop"))</code>. Labels never leave their polygon.</p></li>
+<li><p><code>"callout"</code>: <code>tm_placement(move = "column")</code>. Labels that do not fit are moved to columns in the free space of
+the map.</p></li>
+<li><p><code>"none"</code>: no placement. Labels are placed at their natural spot, as with <code><a href="tm_text.html">tm_text()</a></code>.</p></li>
+</ul><p>In plot mode, all steps are applied. In view mode, labels are placed at their natural spot. Note that moved labels
 need free space within the map frame; use the <code>inner.margins</code> of <code><a href="tm_layout.html">tm_layout()</a></code> to create space if needed.</p>
     </div>
     <div class="section level2">
@@ -219,8 +223,10 @@ need free space within the map frame; use the <code>inner.margins</code> of <cod
 <span class="r-in"><span><span class="fu"><a href="tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">Africa</span>, crs <span class="op">=</span> <span class="st">"+proj=robin"</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tm_polygons.html">tm_polygons</a></span><span class="op">(</span><span class="st">"HPI"</span>, fill.legend <span class="op">=</span> <span class="fu"><a href="tm_legend.html">tm_legend_hide</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="tm_text.html">tm_labels</a></span><span class="op">(</span><span class="st">"name"</span>, size <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">[labels]</span> 25% of the labels do not fit inside their polygons, which is too many</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> to move outside (see `move.max` of `tm_placement()`)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">[labels]</span> 4 labels could not be moved outside: not enough free space near their</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> features</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Add space around the map with e.g. `tm_layout(inner.margins = c(0.02, 0.1,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   0.02, 0.1))` (bottom, left, top, right)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #555555;">This message is displayed once every 8 hours.</span></span>
 <span class="r-plt img"><img src="tm_placement-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>

@@ -125,16 +125,12 @@ with the `inner.margins` of
 
 ## Maps with many small polygons
 
-Moving labels outside works well when only a few labels do not fit. On
-maps with many small polygons, such as the municipalities of the
-Netherlands, the many leader lines would clutter the map. Therefore, no
-labels are moved when more than 25% of the labels do not fit; the labels
-are then placed as with the preset `"inside"`. This threshold is the
-argument `move.max` of
-[`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md).
-A message tells when this happens:
-
-    [labels] 34% of the labels do not fit inside their polygons, which is too many to move outside (see `move.max` of `tm_placement()`)
+Labels are moved only if there is a clean spot for them: in free space,
+with a leader line that does not cross or run close to other leader
+lines, labels, or the spots of other features. Labels that cannot be
+moved are dropped. On maps with many small polygons, such as the
+municipalities of the Netherlands, this means that labels near the coast
+or the map frame are moved, and most labels inland are dropped:
 
 ``` r
 
@@ -144,6 +140,12 @@ tm_shape(NLD_muni) +
 ```
 
 ![](adv_labels_files/figure-html/unnamed-chunk-6-1.png)
+
+To keep such a map free of leader lines, use the preset `"inside"`, or
+limit the share of labels that may be moved with the argument `move.max`
+of
+[`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md):
+if more labels do not fit, no labels are moved.
 
 ## Short texts and priority
 
@@ -248,7 +250,7 @@ itself.
 | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `rotate.max` | maximum rotation (degrees) |
 | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `shrink.min` | smallest font scale factor |
 | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `move` | `"free"`, `"column"`, or a side |
-| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `move.max` | maximum fraction of labels that are moved |
+| [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `move.max` | maximum fraction of labels that may be moved (default: no limit) |
 | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `gap` | distance between points and their labels |
 | [`tm_placement()`](https://r-tmap.github.io/tmap/reference/tm_placement.md) | `method` | `"greedy"`, `"SANN"`, or `"GA"` (point labels) |
 | [`tm_leader()`](https://r-tmap.github.io/tmap/reference/tm_leader.md) | `col`, `lwd`, `lty`, `type`, `min.length` | leader lines |

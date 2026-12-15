@@ -5,6 +5,10 @@
 
 /* Categorical legend items - clickable */
 .mapboxgl-legend[data-interactive="true"][data-legend-type="categorical"] .legend-item {
+    /* The entry's padding sits outside its max-width (100% of the legend),
+       even on pages that set border-box sizing on every element; otherwise
+       the padding comes out of the label and cuts it off. */
+    box-sizing: content-box;
     cursor: pointer;
     transition: opacity 0.2s ease, background-color 0.15s ease;
     user-select: none;
@@ -229,19 +233,34 @@
     display: block;
 }
 
-/* A legend anchored to the bottom of the map grows upward, so a button that
-   appears after the first click would push the rows out from under the
-   pointer and the next click would land on a different row. Keep the button's
-   space there from the start and only toggle whether it can be seen. */
-.mapboxgl-legend.bottom-left:not(.mapgl-legend-collapsed) > .legend-reset-btn,
-.mapboxgl-legend.bottom-right:not(.mapgl-legend-collapsed) > .legend-reset-btn {
+/* A continuous legend anchored to the bottom of the map grows upward, so a
+   button that appears below it would move the gradient and its handles out
+   from under the pointer. Keep the button's space there from the start and
+   only toggle whether it can be seen. */
+.mapboxgl-legend.bottom-left[data-legend-type="continuous"]:not(.mapgl-legend-collapsed) > .legend-reset-btn,
+.mapboxgl-legend.bottom-right[data-legend-type="continuous"]:not(.mapgl-legend-collapsed) > .legend-reset-btn {
     display: block;
     visibility: hidden;
 }
 
-.mapboxgl-legend.bottom-left:not(.mapgl-legend-collapsed) > .legend-reset-btn.visible,
-.mapboxgl-legend.bottom-right:not(.mapgl-legend-collapsed) > .legend-reset-btn.visible {
+.mapboxgl-legend.bottom-left[data-legend-type="continuous"]:not(.mapgl-legend-collapsed) > .legend-reset-btn.visible,
+.mapboxgl-legend.bottom-right[data-legend-type="continuous"]:not(.mapgl-legend-collapsed) > .legend-reset-btn.visible {
     visibility: visible;
+}
+
+/* A categorical legend shows Reset beside its last entry (see
+   placeResetBesideLastEntry), so the legend never grows taller. */
+.mapboxgl-legend[data-legend-type="categorical"] > .legend-reset-btn {
+    position: absolute;
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* The width a legend takes on for the Reset button does not apply while it
+   is collapsed. */
+.mapboxgl-legend.mapgl-legend-collapsed {
+    min-width: 0 !important;
 }
 
 /* Dark theme support - detect via background color */

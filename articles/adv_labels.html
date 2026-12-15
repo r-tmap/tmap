@@ -289,19 +289,21 @@ left, top, right), as in the map above.</p>
 <div class="section level2">
 <h2 id="maps-with-many-small-polygons">Maps with many small polygons<a class="anchor" aria-label="anchor" href="#maps-with-many-small-polygons"></a>
 </h2>
-<p>Moving labels outside works well when only a few labels do not fit.
-On maps with many small polygons, such as the municipalities of the
-Netherlands, the many leader lines would clutter the map. Therefore, no
-labels are moved when more than 25% of the labels do not fit; the labels
-are then placed as with the preset <code>"inside"</code>. This threshold
-is the argument <code>move.max</code> of <code><a href="../reference/tm_placement.html">tm_placement()</a></code>. A
-message tells when this happens:</p>
-<pre><code>[labels] 34% of the labels do not fit inside their polygons, which is too many to move outside (see `move.max` of `tm_placement()`)</code></pre>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>Labels are moved only if there is a clean spot for them: in free
+space, with a leader line that does not cross or run close to other
+leader lines, labels, or the spots of other features. Labels that cannot
+be moved are dropped. On maps with many small polygons, such as the
+municipalities of the Netherlands, this means that labels near the coast
+or the map frame are moved, and most labels inland are dropped:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">NLD_muni</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/tm_text.html">tm_labels</a></span><span class="op">(</span><span class="st">"name"</span>, size <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="adv_labels_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
+<p>To keep such a map free of leader lines, use the preset
+<code>"inside"</code>, or limit the share of labels that may be moved
+with the argument <code>move.max</code> of <code><a href="../reference/tm_placement.html">tm_placement()</a></code>:
+if more labels do not fit, no labels are moved.</p>
 </div>
 <div class="section level2">
 <h2 id="short-texts-and-priority">Short texts and priority<a class="anchor" aria-label="anchor" href="#short-texts-and-priority"></a>
@@ -323,7 +325,7 @@ label.</li>
 are written in full, the small states in the northeast get their
 abbreviation, and the ones for which even the abbreviation does not fit
 are moved outside.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">us</span> <span class="op">=</span> <span class="fu">spData</span><span class="fu">::</span><span class="va"><a href="https://jakubnowosad.com/spData/reference/us_states.html" class="external-link">us_states</a></span></span>
 <span><span class="va">us</span><span class="op">$</span><span class="va">abbr</span> <span class="op">=</span> <span class="va">state.abb</span><span class="op">[</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">us</span><span class="op">$</span><span class="va">NAME</span>, <span class="va">state.name</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">us</span><span class="op">$</span><span class="va">abbr</span><span class="op">[</span><span class="va">us</span><span class="op">$</span><span class="va">NAME</span> <span class="op">==</span> <span class="st">"District of Columbia"</span><span class="op">]</span> <span class="op">=</span> <span class="st">"DC"</span></span>
@@ -348,7 +350,7 @@ positions is free, the fallback chain is used (without
 the <code>gap</code> of <code><a href="../reference/tm_placement.html">tm_placement()</a></code>, in line
 heights.</p>
 <p>Here, the largest metropolitan areas are labeled first:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">metro</span><span class="op">)</span> <span class="op">+</span></span>
@@ -373,7 +375,7 @@ labels is handled by MapLibre and Mapbox, also in the order of
 around the point.</p>
 <p>The steps wrap, rotate, shrink, and move are only applied in plot
 mode, since whether a label fits depends on the zoom level.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tmap_mode.html">tmap_mode</a></span><span class="op">(</span><span class="st">"view"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">metro</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/tm_symbols.html">tm_dots</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -429,7 +431,8 @@ itself.</p>
 <tr class="odd">
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
 <td><code>move.max</code></td>
-<td>maximum fraction of labels that are moved</td>
+<td>maximum fraction of labels that may be moved (default: no
+limit)</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/tm_placement.html">tm_placement()</a></code></td>
