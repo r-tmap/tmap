@@ -38,7 +38,7 @@ custom map projection.}
 map projection (made with \code{tmap_crs_custom()}) for stage \code{t} of a
 transition toward this map projection. At \code{t = 1}, it should be equivalent
 to this map projection. All stages should use the same \code{crs}. Used to
-animate the transition (see the argument \code{transition} of \code{\link[=tm_crs]{tm_crs()}}), e.g.
+animate the transition (see the argument \code{animate} of \code{\link[=tm_crs]{tm_crs()}}), e.g.
 the unfolding of a myriahedral projection.}
 
 \item{x}{An object that represents a map projection.}

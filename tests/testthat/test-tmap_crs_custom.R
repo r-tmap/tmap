@@ -61,9 +61,9 @@ crs_shrink = function(t = 1) {
 test_that("the transition toward a custom crs can be animated", {
 	data(World, package = "tmap", envir = environment())
 	cc = crs_shrink()
-	expect_error(tm_crs(4326, transition = TRUE), "transition")
-	expect_error(tm_crs(crs_mirror(), transition = TRUE), "transition")
-	expect_true(tm_crs(cc, transition = TRUE)[[1]]$crs$animate)
+	expect_error(tm_crs(4326, animate = TRUE), "transition")
+	expect_error(tm_crs(crs_mirror(), animate = TRUE), "transition")
+	expect_true(tm_crs(cc, animate = TRUE)[[1]]$crs$animate)
 	frames = crs_transition_frames(cc, 5)
 	expect_length(frames, 5)
 	expect_true(all(vapply(frames, function(f) f$crs == cc$crs, logical(1))))
@@ -71,7 +71,7 @@ test_that("the transition toward a custom crs can be animated", {
 	f = tempfile(fileext = ".gif")
 	on.exit(unlink(f))
 	m = tm_shape(World) + tm_polygons() + tm_graticules() +
-		tm_crs(cc, transition = TRUE) + tm_layout(earth_boundary = TRUE) + tm_animate_fast(nframes = 3)
+		tm_crs(cc, animate = TRUE) + tm_layout(earth_boundary = TRUE) + tm_animate_fast(nframes = 3)
 	expect_no_error(suppressMessages(tmap_animation(m, filename = f, width = 300, height = 200, dpi = 72)))
 	expect_true(file.exists(f))
 })
