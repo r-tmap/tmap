@@ -111,6 +111,10 @@ step1_rearrange = function(tmel, knit_opts) {
 	}
 	o = preprocess_meta_step1(o, knit_opts)
 
+	# Opus5.5: animated transition toward a custom crs (see tm_crs): one frame per stage
+	# of the transition, which are processed as the frames of a transition animation
+	if (is_crs_transition(o$crs)) .TMAP$animate = c(.TMAP$animate, crs = "crs")
+
 
 	any_data_layer = length(tmel_spl) > 0L
 
@@ -383,6 +387,11 @@ step1_rearrange = function(tmel, knit_opts) {
 	o$crs_custom4 = crs_custom4
 
 	o = c(o, tmf)
+
+	# Opus5.5: custom crs objects per frame of a crs transition (see tm_crs)
+	o$crs_custom_frames = if (is_custom && is_crs_transition(crs_custom4) && isTRUE(o$trans_animate)) {
+		crs_transition_frames(crs_custom4, o$nframes)
+	} else NULL
 	# process shapes: put non-spatial data in data.table, keep spatial data separately
 
 

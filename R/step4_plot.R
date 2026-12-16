@@ -486,6 +486,7 @@ step4_plot = function(tm, vp, return.asp, show, in.shiny, knit, knit_opts, args)
 			tmain = unlist(unlist(tmx[lookup], recursive = FALSE, use.names = FALSE), recursive = FALSE, use.names = FALSE)
 			d[, bbox:=do.call(get_bbox, as.list(.SD)), by = grps, .SDcols = c("by1", "by2", "by3")]
 		} else {
+			bbm_orig = bbm
 			if (!is.null(bbo) || is.null(bbm)) {
 				if (!is.null(bbo) && identical(bbo, "FULL") || (is.null(bbo) && is.null(bbm))) {
 					bbm = full_bbox(crs, custom = o$crs_custom4)
@@ -501,6 +502,14 @@ step4_plot = function(tm, vp, return.asp, show, in.shiny, knit, knit_opts, args)
 				bbm = sf::st_transform(bbm, crs = crs)
 			}
 			d[, bbox:=rep(list(bbm),nrow(d))]
+
+			# Opus5.5: crs transition (see tm_crs): the full bounding box per frame
+			if (!is.null(o$crs_custom_frames) && (identical(bbo, "FULL") || (is.null(bbo) && is.null(bbm_orig)))) {
+				d[, bbox:=lapply(by3, function(k) {
+					b = do.call(tmaptools::bb, c(list(x = full_bbox(crs, custom = o$crs_custom_frames[[k]])), bbo_args))
+					if (o$earth_bbox) bb_ext(b, o$inner.margins) else b
+				})]
+			}
 		}
 	} else {
 		if (is.null(bbm)) {
@@ -717,9 +726,17 @@ step4_plot = function(tm, vp, return.asp, show, in.shiny, knit, knit_opts, args)
 
 	if (!o$legend.only) {
 		# create table with bounding boxes (the only important property, apart from settings)
-		db = data.table(bbox = unique(d$bbox[!is.na(d$asp)]))
-		db[, i:=1L:nrow(db)]
-		d[, bi:=db$i[match(d$bbox, db$bbox)]]
+		if (is.null(o$crs_custom_frames)) {
+			db = data.table(bbox = unique(d$bbox[!is.na(d$asp)]))
+			db[, i:=1L:nrow(db)]
+			d[, bi:=db$i[match(d$bbox, db$bbox)]]
+		} else {
+			# Opus5.5: crs transition (see tm_crs): one bounding box per frame, each with its own custom crs
+			db = data.table(bbox = d$bbox)
+			db[, i:=1L:nrow(db)]
+			d[, bi:=db$i]
+			o$crs_custom_bi = o$crs_custom_frames[d$by3]
+		}
 
 		## process components
 		if (nrow(cdt)) cdt = process_components2(cdt, o)
@@ -859,8 +876,12 @@ step4_plot = function(tm, vp, return.asp, show, in.shiny, knit, knit_opts, args)
 
 
 
+		o_all = o
 		for (i in seq_len(nrow(d))) {
 			bbx = d$bbox[[i]]
+			# Opus5.5: crs transition (see tm_crs): the custom crs of the frame (for the earth boundary)
+			o = o_all
+			if (!is.null(o$crs_custom_frames)) o$crs_custom4 = o$crs_custom_frames[[d$by3[i]]]
 			if (o$panel.type == "wrap") do.call(tmap_fun(FUNwrap), list(label = o$panel.labels[[o$panel.labels.dim]][d[[paste0("by", o$panel.labels.dim_data)]][i]], facet_row = d$row[i], facet_col = d$col[i], facet_page = d$page[i], o = o))
 			if (is.na(d$asp[i])) next
 			do.call(tmap_fun(FUNshape), list(bbx = bbx, facet_row = d$row[i], facet_col = d$col[i], facet_page = d$page[i], o = o))
@@ -975,6 +996,7 @@ step4_plot = function(tm, vp, return.asp, show, in.shiny, knit, knit_opts, args)
 			}
 			do.call(tmap_fun(FUNoverlay), list(bbx = bbx, facet_row = d$row[i], facet_col = d$col[i], facet_page = d$page[i], o = o))
 		}
+		o = o_all
 
 	} else {
 		# init

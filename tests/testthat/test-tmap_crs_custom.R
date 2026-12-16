@@ -48,3 +48,30 @@ test_that("pre-transformed main shape can be combined with other shapes", {
 	w = transform_custom(World, cc)
 	expect_no_error(print(tm_shape(w) + tm_polygons() + tm_shape(metro) + tm_dots() + tm_crs(cc)))
 })
+
+# a custom map projection with a transition: equirectangular, shrinking from t = 0 to t = 1
+crs_shrink = function(t = 1) {
+	tmap_crs_custom(function(x) {
+		x = sf::st_transform(sf::st_geometry(x), 4326)
+		sf::st_crs(x) = NA
+		x * (2 - t)
+	}, name = "Shrink", transition = function(t) crs_shrink(t))
+}
+
+test_that("the transition toward a custom crs can be animated", {
+	data(World, package = "tmap", envir = environment())
+	cc = crs_shrink()
+	expect_error(tm_crs(4326, transition = TRUE), "transition")
+	expect_error(tm_crs(crs_mirror(), transition = TRUE), "transition")
+	expect_true(tm_crs(cc, transition = TRUE)[[1]]$crs$animate)
+	frames = crs_transition_frames(cc, 5)
+	expect_length(frames, 5)
+	expect_true(all(vapply(frames, function(f) f$crs == cc$crs, logical(1))))
+
+	f = tempfile(fileext = ".gif")
+	on.exit(unlink(f))
+	m = tm_shape(World) + tm_polygons() + tm_graticules() +
+		tm_crs(cc, transition = TRUE) + tm_layout(earth_boundary = TRUE) + tm_animate_fast(nframes = 3)
+	expect_no_error(suppressMessages(tmap_animation(m, filename = f, width = 300, height = 200, dpi = 72)))
+	expect_true(file.exists(f))
+})

@@ -91,12 +91,19 @@ tmapGridAuxPrepare.tm_aux_grid = function(a, bs, id, o) {
 
 	o$scale.extra = 1
 
-	a3s = lapply(bs, function(bbx) {
+	a3s = lapply(seq_along(bs), function(bi) {
+		# Opus5.5: crs transition (see tm_crs): each bounding box has its own custom crs
+		crs_custom = if (is.null(o$crs_custom_bi)) o$crs_custom4 else o$crs_custom_bi[[bi]]
+		# Opus5.5: custom crs: use the bounding box of the facet viewport (see tmapGridShape),
+		# which is larger than bs[[bi]] if the aspect ratios differ, e.g. in the frames of
+		# a crs transition. (Since the graticules of the whole earth are used, this
+		# bounding box does not have to be transformed.)
+		bbx = if (is.null(crs_custom)) bs[[bi]] else bb_asp(bs[[bi]], g$fasp)
 		crs_bb = sf::st_crs(bbx)
 		within(a2, {
 			if (!is.na(crs)) {
 				bbx_orig <- bbx
-				if (is.null(o$crs_custom4)) {
+				if (is.null(crs_custom)) {
 					bbx <- suppressWarnings(bb(bbx, current.projection = crs_bb, projection = crs))
 				} else {
 					# custom crs: coordinates cannot be transformed back, so the graticules of the whole earth are used
@@ -183,7 +190,7 @@ tmapGridAuxPrepare.tm_aux_grid = function(a, bs, id, o) {
 					}), crs = crs)
 
 
-					lnsX_proj_res <- transform_gridlines(lnsX, crs = crs_bb, tmapID = 1:length(x2), custom = o$crs_custom4)
+					lnsX_proj_res <- transform_gridlines(lnsX, crs = crs_bb, tmapID = 1:length(x2), custom = crs_custom)
 
 					# some CRS's may split a grid line into several pieces (e.g. MULTILINESTRING
 					# grid lines near the antimeridian, #1261): cast to MULTILINESTRING with the
@@ -221,7 +228,7 @@ tmapGridAuxPrepare.tm_aux_grid = function(a, bs, id, o) {
 					lnsY = sf::st_sfc(lapply(y2, function(y) {
 						sf::st_linestring(matrix(c(seq(x2.min, x2.max, length.out=ndiscr), rep(y,ndiscr)), ncol=2))
 					}), crs = crs)
-					lnsY_proj_res <- transform_gridlines(lnsY, crs = crs_bb, tmapID = 1:length(y2), custom = o$crs_custom4)
+					lnsY_proj_res <- transform_gridlines(lnsY, crs = crs_bb, tmapID = 1:length(y2), custom = crs_custom)
 
 					# see comment above for lnsX_proj
 					lnsY_proj = to_multilinestring_longest_first(lnsY_proj_res$shp)

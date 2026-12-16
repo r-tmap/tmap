@@ -85,7 +85,17 @@ step3_trans = function(tm) {
 
 
 		# step 3.a : reproject crs to main_crs
-		shpDT$shpTM = lapply(shpDT$shpTM, crs_reproject_shpTM, crs = crs_step3, raster.warp = o$raster.warp)
+		if (is.null(o$crs_custom_frames)) {
+			shpDT$shpTM = lapply(shpDT$shpTM, crs_reproject_shpTM, crs = crs_step3, raster.warp = o$raster.warp)
+		} else {
+			# Opus5.5: crs transition (see tm_crs): the shapes are transformed per frame
+			shpDT = data.table::rbindlist(lapply(seq_along(o$crs_custom_frames), function(k) {
+				x = data.table::copy(shpDT)
+				x$shpTM = lapply(x$shpTM, crs_reproject_shpTM, crs = o$crs_custom_frames[[k]], raster.warp = o$raster.warp)
+				x$by3__ = k
+				x
+			}))
+		}
 
 		# step 3.b: apply all global transformation functions
 		appl = vapply(adi$layers, "[[", "trans_apply", FUN.VALUE = character(1))

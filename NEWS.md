@@ -1,4 +1,4 @@
-# tmap  (development version)
+# tmap  (development version, will be 4.5)
 
 - added a cheatsheet (#447): see https://r-tmap.github.io/tmap/tmap_cheatsheet.pdf
 - `tm_scale_intervals(style = "sd")` (#509): a middle interval around the mean, labels in standard deviations, and a diverging palette. See `tm_scale_intervals()`
@@ -15,6 +15,7 @@
 - `tm_text(col = "auto")` (and `tm_labels()`): black or white text depending on the color underneath (the fill of the polygon layer below, the label background, or the map background), as in tmap v3
 - `api` in `tm_basemap()` working for CARTO basemaps (API keys are required since August 2026)
 - added `tmap_crs_custom()`: map projections that PROJ does not support, e.g. myriahedral projections of the **myriahedral** package. See `tmap_crs_custom()`
+- `tm_crs(transition = TRUE)` animates the transition toward a custom map projection, e.g. the unfolding of a myriahedral projection. See `tm_crs()`
 - added `api` to `tm_tiles()`, e.g. for CARTO label tiles
 - added basemap `"Esri.WorldDarkGrayCanvas"`, now used by the style `"cobalt"` (CARTO basemaps require an API key)
 - layers of extension packages also work when the package is not attached, e.g. `tmap.glyphs::tm_donuts()`

@@ -28,6 +28,12 @@
 #'   crs are not transformed, so packages that also export the transformation
 #'   function can use it to let users combine pre-transformed data with the
 #'   custom map projection.
+#' @param transition A function of `t` (from `0` to `1`) that returns a custom
+#'   map projection (made with `tmap_crs_custom()`) for stage `t` of a
+#'   transition toward this map projection. At `t = 1`, it should be equivalent
+#'   to this map projection. All stages should use the same `crs`. Used to
+#'   animate the transition (see the argument `transition` of [tm_crs()]), e.g.
+#'   the unfolding of a myriahedral projection.
 #' @param x An object that represents a map projection.
 #' @param ... passed on to methods.
 #' @return `tmap_crs_custom()` returns an object of class `tmap_crs_custom`.
@@ -37,15 +43,16 @@
 #'   default method returns `x` unchanged.
 #' @seealso [tm_crs()]
 #' @export
-tmap_crs_custom = function(fun, name = "Custom", boundary = NULL, data = NULL, crs = NULL) {
+tmap_crs_custom = function(fun, name = "Custom", boundary = NULL, data = NULL, crs = NULL, transition = NULL) {
 	if (!is.function(fun)) cli::cli_abort("{.arg fun} should be a function")
+	if (!is.null(transition) && !is.function(transition)) cli::cli_abort("{.arg transition} should be a function")
 	crs = if (is.null(crs)) crs_custom_engcrs(name) else sf::st_crs(crs)
 	if (!is.null(boundary)) {
 		boundary = sf::st_geometry(boundary)
 		sf::st_crs(boundary) = NA
 		sf::st_crs(boundary) = crs
 	}
-	structure(list(fun = fun, name = name, crs = crs, boundary = boundary, data = data), class = "tmap_crs_custom")
+	structure(list(fun = fun, name = name, crs = crs, boundary = boundary, data = data, transition = transition, animate = FALSE), class = "tmap_crs_custom")
 }
 
 #' @rdname tmap_crs_custom
@@ -77,6 +84,22 @@ print.tmap_crs_custom = function(x, ...) {
 }
 
 is_crs_custom = function(x) inherits(x, "tmap_crs_custom")
+
+# custom crs of which the transition is animated (see tm_crs)
+is_crs_transition = function(x) is_crs_custom(x) && isTRUE(x$animate)
+
+# custom crs objects of the frames of a transition animation; the stages t are
+# eased (cubic in and out), as in transition animations of map variables
+crs_transition_frames = function(cc, nframes) {
+	s = seq(0, 1, length.out = nframes)
+	t = ifelse(s < 0.5, 4 * s^3, 1 - (2 - 2 * s)^3 / 2)
+	lapply(t, function(ti) {
+		cci = cc$transition(ti)
+		if (!is_crs_custom(cci)) cli::cli_abort("The {.arg transition} function of the custom crs {.val {cc$name}} should return a custom map projection (see {.fun tmap_crs_custom})")
+		if (cci$crs != cc$crs) cli::cli_abort("The {.arg transition} function of the custom crs {.val {cc$name}} should return custom map projections with the same crs")
+		cci
+	})
+}
 
 crs_custom_engcrs = function(name) {
 	name = gsub("\"", "'", name, fixed = TRUE)

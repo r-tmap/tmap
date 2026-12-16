@@ -5,7 +5,14 @@
 \alias{as_tmap_crs}
 \title{Custom map projection}
 \usage{
-tmap_crs_custom(fun, name = "Custom", boundary = NULL, data = NULL, crs = NULL)
+tmap_crs_custom(
+  fun,
+  name = "Custom",
+  boundary = NULL,
+  data = NULL,
+  crs = NULL,
+  transition = NULL
+)
 
 as_tmap_crs(x, ...)
 }
@@ -26,6 +33,13 @@ By default, a local crs named after \code{name}. Shapes that already have this
 crs are not transformed, so packages that also export the transformation
 function can use it to let users combine pre-transformed data with the
 custom map projection.}
+
+\item{transition}{A function of \code{t} (from \code{0} to \code{1}) that returns a custom
+map projection (made with \code{tmap_crs_custom()}) for stage \code{t} of a
+transition toward this map projection. At \code{t = 1}, it should be equivalent
+to this map projection. All stages should use the same \code{crs}. Used to
+animate the transition (see the argument \code{transition} of \code{\link[=tm_crs]{tm_crs()}}), e.g.
+the unfolding of a myriahedral projection.}
 
 \item{x}{An object that represents a map projection.}
 
