@@ -188,8 +188,13 @@ test_that("elbow leader lines: straight into the polygon, or straight if that cr
 	ln = placement_leader_lines(L, xlab = -4, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly), own = 1,
 								ylab = 2.7)[[1]]
 	expect_equal(nrow(ln), 2L)
-	# unless the elbow crosses another polygon that the straight line does not
-	other = sf::st_polygon(list(rbind(c(-2.8, 2.95), c(-2.7, 2.95), c(-2.7, 3.05), c(-2.8, 3.05), c(-2.8, 2.95))))
+	# the elbow is kept off other land (at least 0.4 stub) by shortening the horizontal part
+	other = sf::st_polygon(list(rbind(c(-2.5, 2.95), c(-2.4, 2.95), c(-2.4, 3.05), c(-2.5, 3.05), c(-2.5, 2.95))))
+	ln = placement_leader_lines(L, xlab = -4, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly, other), own = 1)[[1]]
+	expect_equal(nrow(ln), 3L)
+	expect_equal(ln[2, ], c(-2.7, 3))
+	# no elbow if the elbow crosses another polygon that the straight line does not
+	other = sf::st_polygon(list(rbind(c(-1.05, 2.1), c(-0.95, 2.1), c(-0.95, 2.2), c(-1.05, 2.2), c(-1.05, 2.1))))
 	ln = placement_leader_lines(L, xlab = -4, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly, other), own = 1)[[1]]
 	expect_equal(nrow(ln), 2L)
 	# straight
@@ -223,6 +228,17 @@ test_that("labels are moved into columns where there is free space", {
 	# in one column at the right, at the same x
 	expect_equal(pl$x[2], pl$x[3])
 	expect_gt(pl$x[2] - 1, 10)
+})
+
+test_that("bent leader lines start inside the polygon, and bend before they run to the label", {
+	poly = sf::st_polygon(list(rbind(c(0, 0), c(2, 0), c(2, 4), c(0, 4), c(0, 0))))
+	# from (1, 0.5) down to the bend at (1, -0.5), and from there to the label at the left
+	L = rbind(c(1, -0.5, -2, -2))
+	ln = placement_leader_lines(L, type = "straight", start = rbind(c(1, 0.5)))[[1]]
+	expect_equal(ln, rbind(c(1, 0.5), c(1, -0.5), c(-2, -2)))
+	ln = placement_leader_lines(L, xlab = -3, wlab = 2, type = "elbow", stub = 0.5, polys = list(poly), own = 1,
+								ylab = -2, start = rbind(c(1, 0.5)))[[1]]
+	expect_equal(ln, rbind(c(1, 0.5), c(1, -0.5), c(-1.5, -2), c(-2, -2)))
 })
 
 test_that("moved labels next to each other are aligned in one column afterwards", {

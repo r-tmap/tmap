@@ -149,11 +149,19 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 				im = which(pl$moved)
 				L = pl$leader[im, , drop = FALSE]
 				len = sqrt((L[, 3] - L[, 1])^2 + (L[, 4] - L[, 2])^2)
+				# (bent leader lines: also the part before the bend)
+				if (!is.null(pl$start)) {
+					st = pl$start[im, , drop = FALSE]
+					lst = sqrt((L[, 1] - st[, 1])^2 + (L[, 2] - st[, 2])^2)
+					len = len + ifelse(is.na(lst), 0, lst)
+				}
 				show = len >= ld$min.length * lineIn * yIn
 				im = im[show]
 				L = L[show, , drop = FALSE]
 				if (length(im)) {
 					lcol = if (is.na(ld$col)) rep_len(gp$col, n)[ids[im]] else ld$col
+					# (bent leader lines: from start to the bend, and from there to the label)
+					st = if (is.null(pl$start)) matrix(NA_real_, length(im), 2) else pl$start[im, , drop = FALSE]
 					if (ld$type == "elbow") {
 						# a short horizontal segment at the label (if the leader ends at its left or right edge)
 						wbox = vapply(im, function(i) measure(pl$text[i], i)[1], numeric(1))
@@ -161,16 +169,14 @@ tmapGridDataPlot.tm_data_text = function(a, shpTM, dt, gp, bbx, facet_row, facet
 													 stub = 0.5 * lineIn * xIn,
 													 polys = if (pmode == "polygons") pc$polys else NULL,
 													 own = im, radii = if (pmode == "polygons") pc$radii[im] else NULL,
-													 ylab = pl$y[im])
-						co = do.call(rbind, lns)
-						grbLeader = grid::polylineGrob(x = grid::unit(co[, 1], "native"), y = grid::unit(co[, 2], "native"),
-													   id = rep(seq_along(lns), vapply(lns, nrow, integer(1))),
-													   gp = grid::gpar(col = lcol, lwd = ld$lwd * o$scale_down, lty = ld$lty))
+													 ylab = pl$y[im], start = st)
 					} else {
-						grbLeader = grid::segmentsGrob(x0 = grid::unit(L[, 1], "native"), y0 = grid::unit(L[, 2], "native"),
-													   x1 = grid::unit(L[, 3], "native"), y1 = grid::unit(L[, 4], "native"),
-													   gp = grid::gpar(col = lcol, lwd = ld$lwd * o$scale_down, lty = ld$lty))
+						lns = placement_leader_lines(L, type = "straight", start = st)
 					}
+					co = do.call(rbind, lns)
+					grbLeader = grid::polylineGrob(x = grid::unit(co[, 1], "native"), y = grid::unit(co[, 2], "native"),
+												   id = rep(seq_along(lns), vapply(lns, nrow, integer(1))),
+												   gp = grid::gpar(col = lcol, lwd = ld$lwd * o$scale_down, lty = ld$lty))
 				}
 			}
 
