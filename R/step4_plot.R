@@ -488,7 +488,7 @@ step4_plot = function(tm, vp, return.asp, show, in.shiny, knit, knit_opts, args)
 		} else {
 			if (!is.null(bbo) || is.null(bbm)) {
 				if (!is.null(bbo) && identical(bbo, "FULL") || (is.null(bbo) && is.null(bbm))) {
-					bbm = full_bbox(crs)
+					bbm = full_bbox(crs, custom = o$crs_custom4)
 					if (length(bbo_args) >= 0) bbm = do.call(tmaptools::bb, c(list(x = bbm), bbo_args))
 				} else {
 					if (inherits(bbo, "SpatExtent")) bbo = sf::st_bbox(bbo)
@@ -507,7 +507,7 @@ step4_plot = function(tm, vp, return.asp, show, in.shiny, knit, knit_opts, args)
 			if (!is.null(bbo) && !identical(bbo, "FULL")) {
 				bbm = do.call(tmaptools::bb, c(list(x = bbo, projection = crs), bbo_args))
 			} else {
-				bbm = bbm = do.call(tmaptools::bb, c(list(x = full_bbox(crs)), bbo_args))
+				bbm = bbm = do.call(tmaptools::bb, c(list(x = full_bbox(crs, custom = o$crs_custom4)), bbo_args))
 			}
 		} else {
 			bbm = sf::st_transform(bbm, crs = crs)

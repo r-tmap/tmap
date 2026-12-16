@@ -16,7 +16,7 @@ tmapGridShape = function(bbx, facet_row, facet_col, facet_page, o) {
 
 	bg = if (o$earth_boundary) {
 		if (!o$space || design) o$space.color = NA
-		eotw = end_of_the_world(o$crs_step4, earth_datum = o$earth_datum)
+		eotw = end_of_the_world(o$crs_step4, earth_datum = o$earth_datum, custom = o$crs_custom4)
 		grid::gList(rndrectGrob(gp=gpar(fill=o$space.color, lwd=NA, lineend="square"), r = o$frame.r * o$scale, name = "inner_rect"),
 					sf::st_as_grob(eotw, gp = grid::gpar(fill = o$bg.color, lwd = NA), name = "inner_world"))
 
@@ -54,7 +54,7 @@ tmapGridOverlay = function(bbx, facet_row, facet_col, facet_page, o) {
 	boundary = if (o$earth_boundary) {
 		fbbx = bb_asp(bbx, g$fasp)
 
-		eotw = end_of_the_world(o$crs_step4, earth_datum = o$earth_datum)
+		eotw = end_of_the_world(o$crs_step4, earth_datum = o$earth_datum, custom = o$crs_custom4)
 
 		sf::st_as_grob(eotw, gp = grid::gpar(fill = NA, col = o$earth_boundary.color, lwd = o$earth_boundary.lwd), name = "outer_world", vp = grid::viewport(xscale = fbbx[c(1,3)], yscale = fbbx[c(2,4)]))
 	} else NULL

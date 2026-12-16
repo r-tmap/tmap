@@ -254,6 +254,15 @@ step1_rearrange = function(tmel, knit_opts) {
 
 	crs_step4 = o$crs
 
+	# custom crs (see tmap_crs_custom): from here on, its local crs is used, while the
+	# object itself is kept (crs_custom3/4) to transform the shapes in step 3
+	crs_custom3 = NULL
+	crs_custom4 = NULL
+	if (is_crs_custom(crs_step4)) {
+		crs_custom4 = crs_step4
+		crs_step4 = crs_custom4$crs
+	}
+
 	crs_opt_defined = !is.na(crs_step4[1])
 
 	# if basemaps are used AND tm_options(crs = ...) is not used AND tm_shape(crs = ... / is.main = TRUE) is not used:
@@ -264,7 +273,23 @@ step1_rearrange = function(tmel, knit_opts) {
 
 	crs_step3 = if (any_data_layer) get_crs(tms, is_auto = identical(crs_step4, "auto"), crs_extra = o$crs_extra, crs_global = o$crs_global, basemaps_defined = basemaps_defined) else NA
 
-	if (!is.na(crs_step3) && crs_is_local(crs_step3)) {
+	if (is_crs_custom(crs_step3)) {
+		crs_custom3 = crs_step3
+		crs_step3 = crs_custom3$crs
+		# the shapes are transformed to custom coordinates, which cannot be transformed to another crs
+		if (is.null(crs_custom4)) {
+			crs_custom4 = crs_custom3
+			crs_step4 = crs_custom3$crs
+		}
+	}
+	# main shape already in the coordinates of the custom crs (e.g. pre-transformed):
+	# the other shapes are transformed with the custom crs in step 3 as well
+	if (!is.null(crs_custom4) && is.null(crs_custom3) && inherits(crs_step3, "crs") && !is.na(crs_step3) && crs_step3 == crs_custom4$crs) {
+		crs_custom3 = crs_custom4
+	}
+	is_custom = !is.null(crs_custom4)
+
+	if (!is_custom && !is.na(crs_step3) && crs_is_local(crs_step3)) {
 		if (crs_opt_defined) {
 			cli::cli_warn("local crs used in {.fun tm_shape} which cannot be transformed to another crs")
 		}
@@ -299,6 +324,8 @@ step1_rearrange = function(tmel, knit_opts) {
 	} else if (is.na(crs_step4[1])) {
 		crs_step4 = sf::st_crs(4326)
 		crs_leaflet = crs2leaflet(get_option_class(crs_step4, "dimensions"))
+	} else if (is_custom) {
+		crs_leaflet = leafletSimple
 	} else {
 		crs_leaflet = crs2leaflet(get_option_class(crs_step4, "dimensions"))
 	}
@@ -337,12 +364,23 @@ step1_rearrange = function(tmel, knit_opts) {
 
 
 
+	# custom crs (see tmap_crs_custom): the direction of north varies across the map, so no compass
+	if (is_custom && length(cmp)) {
+		is_cp = vapply(cmp, inherits, "tm_compass", FUN.VALUE = logical(1))
+		if (any(is_cp)) {
+			cli::cli_inform("{.fun tm_compass} the compass is not shown, because the direction of north is not the same across a custom map projection")
+			cmp = cmp[!is_cp]
+		}
+	}
+
 	# to be used later
 	o$main = ids # to determine total bounding box in step 4
 	o$main_class = main_class # inner.margins are class specific (preprecess_meta)
 	o$crs_step4 = crs_step4 # in step 3, when other shapes are transformed to this crs (prepare for plotting in step4)
 	o$crs_leaflet = crs_leaflet
 	o$crs_step3 = crs_step3 # step 3, transformation
+	o$crs_custom3 = crs_custom3 # custom crs objects (NULL if not used)
+	o$crs_custom4 = crs_custom4
 
 	o = c(o, tmf)
 	# process shapes: put non-spatial data in data.table, keep spatial data separately
@@ -356,6 +394,8 @@ step1_rearrange = function(tmel, knit_opts) {
 
 	if (any_data_layer) {
 		tmo = structure(lapply(tmo, function(tmg) {
+			# custom crs: shapes are transformed in step 3
+			if (is_crs_custom(tmg$tms$crs)) tmg$tms["crs"] = list(NULL)
 			tmg$tms = do.call(tmapShape, c(tmg$tms, list(o = o, tmf = tmg$tmf)))
 			tmg
 		}), names = paste0("group", seq_len(length(tmo))), class = c("tmapObject", "list"))

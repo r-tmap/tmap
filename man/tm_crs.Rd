@@ -7,7 +7,7 @@
 tm_crs(crs = NA, property = NA, bbox = NULL, ...)
 }
 \arguments{
-\item{crs}{Map projection (CRS). Can be set to an \code{crs} object (see \code{\link[sf:st_crs]{sf::st_crs()}}), a proj4string, an EPSG number, the value \code{"auto"} (automatic crs recommendation), or one the the following generic projections: \code{c("laea", "aeqd", "utm", "pconic", "eqdc", "stere")}. See details.}
+\item{crs}{Map projection (CRS). Can be set to an \code{crs} object (see \code{\link[sf:st_crs]{sf::st_crs()}}), a proj4string, an EPSG number, the value \code{"auto"} (automatic crs recommendation), one the the following generic projections: \code{c("laea", "aeqd", "utm", "pconic", "eqdc", "stere")}, or a custom map projection (see \code{\link[=tmap_crs_custom]{tmap_crs_custom()}}), e.g. from the \strong{myriahedral} package. See details.}
 
 \item{property}{Which property should the projection have? One of: \code{"global"}, \code{"area"} (equal-area), \code{"distance"} (equidistant), \code{"shape"} (conformal). Only applicable if \code{crs = "auto"}. See details.}
 

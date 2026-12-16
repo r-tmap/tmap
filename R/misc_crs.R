@@ -13,7 +13,8 @@ crs_is_local = function(crs) {
 }
 
 # could be improved #1152
-full_bbox = function(crs) {
+full_bbox = function(crs, custom = NULL) {
+	if (!is.null(custom)) return(full_bbox_custom(custom))
 	if (sf::st_is_longlat(crs)) {
 		sf::st_bbox(sf::st_transform(sf::st_bbox(), crs = crs))
 	} else {
@@ -154,7 +155,11 @@ crs_ortho_visible = function(crs, projected = TRUE, max_cells = 1e5) {
 	if (projected) sf::st_transform(sfc, crs) else sfc
 }
 
-end_of_the_world = function(crs, earth_datum) {
+end_of_the_world = function(crs, earth_datum, custom = NULL) {
+	if (!is.null(custom)) {
+		if (is.null(custom$boundary)) return(sf::st_as_sfc(full_bbox_custom(custom)))
+		return(custom$boundary)
+	}
 	wkt = sf::st_crs(crs)$wkt
 
 	# orthographic

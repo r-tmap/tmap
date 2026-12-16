@@ -24,6 +24,7 @@ reference:
   contents:
   - tm_shape
   - tm_crs
+  - tmap_crs_custom
 - title: Add data-driven map layers
   contents:
   - tm_polygons

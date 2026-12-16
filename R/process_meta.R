@@ -260,6 +260,8 @@ process_meta = function(o, d, cdt, aux) {
 
 
 			grid.labels.show = rep(grid.labels.show, length.out = 2) # also happens in tmapGridGridPrep
+			# custom crs (see tmap_crs_custom): no grid labels (also in tmapGridAuxPrepare.tm_aux_grid)
+			if (!is.null(o$crs_custom4) && !is.na(o$grid.crs)) grid.labels.show = c(FALSE, FALSE)
 
 			if (grid.show && any(grid.labels.show) && !grid.labels.inside_frame) {
 				proj = sf::st_crs(bbx)

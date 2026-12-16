@@ -10,6 +10,15 @@ flatten_gridline_parts = function(co) {
 	}), recursive = FALSE)
 }
 
+# transform grid lines to the map crs, either a custom crs (see tmap_crs_custom) or a regular one
+transform_gridlines = function(lns, crs, tmapID, custom = NULL) {
+	if (is.null(custom)) {
+		transform_ortho(lns, crs = crs, tmapID = tmapID)
+	} else {
+		transform_custom(lns, custom, tmapID = tmapID)
+	}
+}
+
 grid_nonoverlap = function(x, s) {
 	n = length(x)
 	x = c(-x[1], x, 1 + (1 - x[n]))
@@ -71,6 +80,8 @@ tmapGridAuxPrepare.tm_aux_grid = function(a, bs, id, o) {
 		if (!"digits" %in% names(labels.format)) labels.format$digits <- NA
 
 		labels.show <- rep(labels.show, length.out = 2)
+		# custom crs: grid lines do not reach the frame in a meaningful way, so no labels
+		if (!is.null(o$crs_custom4) && !is.na(crs)) labels.show <- c(FALSE, FALSE)
 		ticks <- rep(ticks, length.out = 2)
 
 		add.labels = labels.inside_frame & labels.show
@@ -85,7 +96,12 @@ tmapGridAuxPrepare.tm_aux_grid = function(a, bs, id, o) {
 		within(a2, {
 			if (!is.na(crs)) {
 				bbx_orig <- bbx
-				bbx <- suppressWarnings(bb(bbx, current.projection = crs_bb, projection = crs))
+				if (is.null(o$crs_custom4)) {
+					bbx <- suppressWarnings(bb(bbx, current.projection = crs_bb, projection = crs))
+				} else {
+					# custom crs: coordinates cannot be transformed back, so the graticules of the whole earth are used
+					bbx <- if (sf::st_is_longlat(crs)) sf::st_bbox(c(xmin = -180, ymin = -90, xmax = 180, ymax = 90), crs = crs) else full_bbox(crs)
+				}
 			}
 			sasp = get_asp_ratio(bbx)
 
@@ -167,7 +183,7 @@ tmapGridAuxPrepare.tm_aux_grid = function(a, bs, id, o) {
 					}), crs = crs)
 
 
-					lnsX_proj_res <- transform_ortho(lnsX, crs = crs_bb, tmapID = 1:length(x2))
+					lnsX_proj_res <- transform_gridlines(lnsX, crs = crs_bb, tmapID = 1:length(x2), custom = o$crs_custom4)
 
 					# some CRS's may split a grid line into several pieces (e.g. MULTILINESTRING
 					# grid lines near the antimeridian, #1261): cast to MULTILINESTRING with the
@@ -205,7 +221,7 @@ tmapGridAuxPrepare.tm_aux_grid = function(a, bs, id, o) {
 					lnsY = sf::st_sfc(lapply(y2, function(y) {
 						sf::st_linestring(matrix(c(seq(x2.min, x2.max, length.out=ndiscr), rep(y,ndiscr)), ncol=2))
 					}), crs = crs)
-					lnsY_proj_res <- transform_ortho(lnsY, crs = crs_bb, tmapID = 1:length(y2))
+					lnsY_proj_res <- transform_gridlines(lnsY, crs = crs_bb, tmapID = 1:length(y2), custom = o$crs_custom4)
 
 					# see comment above for lnsX_proj
 					lnsY_proj = to_multilinestring_longest_first(lnsY_proj_res$shp)

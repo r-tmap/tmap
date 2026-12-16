@@ -26,7 +26,9 @@ stm_bbox = function(shpTM, tmapID, crs) {
 			bbox$x = sf::st_bbox(c(xmin = -180, xmax = 180, ymax = 90, ymin = -90), crs = sf::st_crs(4326))
 		}
 		# to make sure the supplied bounding box will be converted in the correct crs
-		bbox$projection = crs
+		# (unless it is already in that crs: local crs's, e.g. custom crs's, cannot be transformed)
+		already = inherits(bbox$x, "bbox") && !is.na(sf::st_crs(bbox$x)) && isTRUE(sf::st_crs(bbox$x) == sf::st_crs(crs))
+		if (!already) bbox$projection = crs
 	} else if (inherits(shpTM$shp, "character")) {
 		bbox$x = sf::st_bbox(c(xmin = -180, xmax = 180, ymax = 90, ymin = -90), crs = sf::st_crs(4326))
 	} else {

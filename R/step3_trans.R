@@ -2,7 +2,12 @@ crs_reproject_shpTM = function(s, crs, raster.warp) {
 	# crs can be a list per class (due to leaflet EPSG:3857 requirement for raster images)
 
 	cls = class(s$shp)
-	if (cls[1] != "character") {
+	if (is_crs_custom(crs)) {
+		# custom crs (see tmap_crs_custom): transform when not already done
+		if (cls[1] != "character" && sf::st_crs(s$shp) != crs$crs) {
+			s = do.call(reproject_custom, c(s, list(cc = crs)))
+		}
+	} else if (cls[1] != "character") {
 		crs2 = sf::st_crs(get_option_class(crs, class = class(s$shp)))
 		if (sf::st_crs(s$shp) != crs2) {
 			s = do.call(tmapReproject, c(s, list(crs = crs2, raster.warp = raster.warp)))
@@ -73,8 +78,9 @@ step3_trans = function(tm) {
 			shpDT
 		}
 
-		crs_step4 = o$crs_step4
-		crs_step3 = o$crs_step3
+		# custom crs objects (see tmap_crs_custom) are used for the transformation itself
+		crs_step4 = if (is.null(o$crs_custom4)) o$crs_step4 else o$crs_custom4
+		crs_step3 = if (is.null(o$crs_custom3)) o$crs_step3 else o$crs_custom3
 
 
 

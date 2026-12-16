@@ -25,7 +25,7 @@ tmapReproject.sfc = function(shp, tmapID, bbox = NULL, ..., crs) {
 # The prop_ vectors (see tmapTransCentroid) are determined in the crs of step 3. When the plotting crs (step 4)
 # is different, e.g. because of a basemap, the polygons and radii of label placement are reprojected as well,
 # and features that are removed by the reprojection (orthographic projections) are removed from the prop_ vectors.
-reproject_props = function(props, crs0, crs, tmapID0, tmapID) {
+reproject_props = function(props, crs0, crs, tmapID0, tmapID, transform = function(x) sf::st_transform(x, crs)) {
 	isp = substr(names(props), 1, 5) == "prop_"
 	if (!any(isp)) return(props)
 	n0 = length(tmapID0)
@@ -39,7 +39,7 @@ reproject_props = function(props, crs0, crs, tmapID0, tmapID) {
 		ip = which(!vapply(props$prop_poly, is.null, logical(1)))
 		if (length(ip)) {
 			polys = sf::st_sfc(props$prop_poly[ip], crs = crs0)
-			polys2 = tryCatch(suppressWarnings(sf::st_transform(polys, crs)), error = function(e) NULL)
+			polys2 = tryCatch(suppressWarnings(transform(polys)), error = function(e) NULL)
 			if (is.null(polys2)) {
 				props$prop_poly[ip] = list(NULL)
 			} else {
@@ -51,7 +51,13 @@ reproject_props = function(props, crs0, crs, tmapID0, tmapID) {
 					co = sf::st_coordinates(a)[, 1:2, drop = FALSE]
 					dx = sf::st_sfc(lapply(seq_len(nrow(co)), function(i) sf::st_point(co[i, ] + c(r[i], 0))), crs = crs0)
 					dy = sf::st_sfc(lapply(seq_len(nrow(co)), function(i) sf::st_point(co[i, ] + c(0, r[i]))), crs = crs0)
-					tr = function(x) sf::st_coordinates(suppressWarnings(sf::st_transform(x, crs)))[, 1:2, drop = FALSE]
+					tr = function(x) {
+						y = suppressWarnings(transform(x))
+						co = matrix(NA_real_, nrow = length(y), ncol = 2)
+						ne = !sf::st_is_empty(y)
+						if (any(ne)) co[ne, ] = sf::st_coordinates(y[ne])[, 1:2, drop = FALSE]
+						co
+					}
 					co2 = tr(a)
 					rx = sqrt(rowSums((tr(dx) - co2)^2))
 					ry = sqrt(rowSums((tr(dy) - co2)^2))

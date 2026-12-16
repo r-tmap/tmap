@@ -14,6 +14,7 @@
 - [!] added `tm_map_colors()` to configure `"MAP_COLORS"`, e.g. `tm_polygons(fill = tm_map_colors(6, permutation = 1))`. The number of colors now follows the palette instead of always being 7, which gave adjacent polygons the same fill when the palette had fewer colors. Needs tmaptools 3.4
 - `tm_text(col = "auto")` (and `tm_labels()`): black or white text depending on the color underneath (the fill of the polygon layer below, the label background, or the map background), as in tmap v3
 - `api` in `tm_basemap()` working for CARTO basemaps (API keys are required since August 2026)
+- added `tmap_crs_custom()`: map projections that PROJ does not support, e.g. myriahedral projections of the **myriahedral** package. See `tmap_crs_custom()`
 - added `api` to `tm_tiles()`, e.g. for CARTO label tiles
 - added basemap `"Esri.WorldDarkGrayCanvas"`, now used by the style `"cobalt"` (CARTO basemaps require an API key)
 - layers of extension packages also work when the package is not attached, e.g. `tmap.glyphs::tm_donuts()`
@@ -27,7 +28,16 @@
 - view mode: a single basemap is no longer a radio button when data layers use `group.control = "radio"` (it hid the data layers)
 - fixed view mode legends (for `group.control = "radio"`/`"check"`) not showing when the widget first renders inside a hidden container, e.g. an inactive Quarto/bslib dashboard tab (#1256)
 - fixed `fancy_breaks()` error ("missing value where TRUE/FALSE needed") when a numeric column with `NA` uses large values that trigger the `big.num.abbr` abbreviation path, e.g. when formatting popups in view mode (#1259)
-- fixed partial matching
+- fixed partial matching (#1257)
+- fixed: a user-specified `value.na` is used instead of the missing-value color of a cols4all palette (#1201)
+- `tm_style()` shows a message when it resets options that were set before it (#1215)
+- fixed: broken graticule lines, e.g. in `tm_minimap()` (#1261)
+- inset maps: redundant margins removed (#1264)
+- fixed: `tm_inset()` with an orthographic map (#1265)
+- fixed: warning when a basemap is retrieved from the cache (#1266)
+- fixed: bounding boxes of global maps in projections such as Robinson and orthographic (#1267)
+- fixed: legends of map variables called `height`, e.g. of `tm_polygons_3d()`
+- fixed: spurious deprecation messages in `tm_markers()` and `tm_circles()`
 - view mode: the legend of `tm_scale_intervals(label.style = "continuous")` shows one solid block per class (equal size, as in plot mode) with the breaks labeled at the block boundaries, also in landscape orientation (it used to be a blended gradient with the breaks placed by value)
 - `tmap_save()`: argument `in.iframe` deprecated (and ignored), and **widgetframe** removed from Suggests because of a known security vulnerability (#1268)
 - `tmap_save()` now shows the underlying error when saving an interactive map fails (e.g. missing pandoc for `selfcontained = TRUE`)

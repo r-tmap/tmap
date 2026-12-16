@@ -92,6 +92,9 @@ tm_shape = function(shp = NULL,
 		v3_instead_message(arg_old = "projection", arg_new = "crs", fun = "tm_shape")
 		crs = args$projection
 	}
+	crs = as_tmap_crs(crs)
+	check_crs_arg(crs, "tm_shape")
+	args$crs = crs
 	if (any(c("crs", "projection") %in% args_called) && is.na(is.main)) {
 		is.main = TRUE
 	}
