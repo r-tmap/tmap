@@ -11,7 +11,14 @@ or [`tm_shape()`](https://r-tmap.github.io/tmap/reference/tm_shape.md).
 ## Usage
 
 ``` r
-tmap_crs_custom(fun, name = "Custom", boundary = NULL, data = NULL, crs = NULL)
+tmap_crs_custom(
+  fun,
+  name = "Custom",
+  boundary = NULL,
+  data = NULL,
+  crs = NULL,
+  transition = NULL
+)
 
 as_tmap_crs(x, ...)
 ```
@@ -47,6 +54,16 @@ as_tmap_crs(x, ...)
   already have this crs are not transformed, so packages that also
   export the transformation function can use it to let users combine
   pre-transformed data with the custom map projection.
+
+- transition:
+
+  A function of `t` (from `0` to `1`) that returns a custom map
+  projection (made with `tmap_crs_custom()`) for stage `t` of a
+  transition toward this map projection. At `t = 1`, it should be
+  equivalent to this map projection. All stages should use the same
+  `crs`. Used to animate the transition (see the argument `transition`
+  of [`tm_crs()`](https://r-tmap.github.io/tmap/reference/tm_crs.md)),
+  e.g. the unfolding of a myriahedral projection.
 
 - x:
 

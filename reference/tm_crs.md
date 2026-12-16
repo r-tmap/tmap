@@ -9,7 +9,7 @@ work-in-progress.
 ## Usage
 
 ``` r
-tm_crs(crs = NA, property = NA, bbox = NULL, ...)
+tm_crs(crs = NA, property = NA, bbox = NULL, transition = FALSE, ...)
 ```
 
 ## Arguments
@@ -41,6 +41,16 @@ tm_crs(crs = NA, property = NA, bbox = NULL, ...)
   (this also guarantees that transformations to another CRS keep the
   whole earth, unlike
   [`sf::st_bbox()`](https://r-spatial.github.io/sf/reference/st_bbox.html)).
+
+- transition:
+
+  Should the transition toward the map projection be animated? Only for
+  custom map projections that support it (see
+  [`tmap_crs_custom()`](https://r-tmap.github.io/tmap/reference/tmap_crs_custom.md)),
+  e.g. myriahedral projections, which are then unfolded. The animation
+  can be configured with
+  [`tm_animate()`](https://r-tmap.github.io/tmap/reference/tm_animate.md),
+  e.g. the number of frames.
 
 - ...:
 
