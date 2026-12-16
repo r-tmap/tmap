@@ -60,6 +60,11 @@
 - `api` in
   [`tm_basemap()`](https://r-tmap.github.io/tmap/reference/tm_basemap.md)
   working for CARTO basemaps (API keys are required since August 2026)
+- added
+  [`tmap_crs_custom()`](https://r-tmap.github.io/tmap/reference/tmap_crs_custom.md):
+  map projections that PROJ does not support, e.g. myriahedral
+  projections of the **myriahedral** package. See
+  [`tmap_crs_custom()`](https://r-tmap.github.io/tmap/reference/tmap_crs_custom.md)
 - added `api` to
   [`tm_tiles()`](https://r-tmap.github.io/tmap/reference/tm_basemap.md),
   e.g. for CARTO label tiles
@@ -99,6 +104,33 @@
   `big.num.abbr` abbreviation path, e.g. when formatting popups in view
   mode ([\#1259](https://github.com/r-tmap/tmap/issues/1259))
 - fixed partial matching
+  ([\#1257](https://github.com/r-tmap/tmap/issues/1257))
+- fixed: a user-specified `value.na` is used instead of the
+  missing-value color of a cols4all palette
+  ([\#1201](https://github.com/r-tmap/tmap/issues/1201))
+- [`tm_style()`](https://r-tmap.github.io/tmap/reference/tm_layout.md)
+  shows a message when it resets options that were set before it
+  ([\#1215](https://github.com/r-tmap/tmap/issues/1215))
+- fixed: broken graticule lines, e.g. in
+  [`tm_minimap()`](https://r-tmap.github.io/tmap/reference/tm_minimap.md)
+  ([\#1261](https://github.com/r-tmap/tmap/issues/1261))
+- inset maps: redundant margins removed
+  ([\#1264](https://github.com/r-tmap/tmap/issues/1264))
+- fixed:
+  [`tm_inset()`](https://r-tmap.github.io/tmap/reference/tm_inset.md)
+  with an orthographic map
+  ([\#1265](https://github.com/r-tmap/tmap/issues/1265))
+- fixed: warning when a basemap is retrieved from the cache
+  ([\#1266](https://github.com/r-tmap/tmap/issues/1266))
+- fixed: bounding boxes of global maps in projections such as Robinson
+  and orthographic
+  ([\#1267](https://github.com/r-tmap/tmap/issues/1267))
+- fixed: legends of map variables called `height`, e.g. of
+  [`tm_polygons_3d()`](https://r-tmap.github.io/tmap.mapgl/reference/tm_polygons_3d.html)
+- fixed: spurious deprecation messages in
+  [`tm_markers()`](https://r-tmap.github.io/tmap/reference/tm_symbols.md)
+  and
+  [`tm_circles()`](https://r-tmap.github.io/tmap/reference/tm_circles.md)
 - view mode: the legend of
   `tm_scale_intervals(label.style = "continuous")` shows one solid block
   per class (equal size, as in plot mode) with the breaks labeled at the

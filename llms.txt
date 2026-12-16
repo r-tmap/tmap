@@ -128,6 +128,9 @@ R.
   Shape (spatial object) specification
 - [`tm_crs()`](https://r-tmap.github.io/tmap/reference/tm_crs.md) : Set
   the map projection (CRS)
+- [`tmap_crs_custom()`](https://r-tmap.github.io/tmap/reference/tmap_crs_custom.md)
+  [`as_tmap_crs()`](https://r-tmap.github.io/tmap/reference/tmap_crs_custom.md)
+  : Custom map projection
 
 ## Add data-driven map layers
 

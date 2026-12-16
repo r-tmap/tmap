@@ -128,6 +128,8 @@
 <code>tm_text(col = "auto")</code> (and <code><a href="../reference/tm_text.html">tm_labels()</a></code>): black or white text depending on the color underneath (the fill of the polygon layer below, the label background, or the map background), as in tmap v3</li>
 <li>
 <code>api</code> in <code><a href="../reference/tm_basemap.html">tm_basemap()</a></code> working for CARTO basemaps (API keys are required since August 2026)</li>
+<li>added <code><a href="../reference/tmap_crs_custom.html">tmap_crs_custom()</a></code>: map projections that PROJ does not support, e.g. myriahedral projections of the <strong>myriahedral</strong> package. See <code><a href="../reference/tmap_crs_custom.html">tmap_crs_custom()</a></code>
+</li>
 <li>added <code>api</code> to <code><a href="../reference/tm_basemap.html">tm_tiles()</a></code>, e.g. for CARTO label tiles</li>
 <li>added basemap <code>"Esri.WorldDarkGrayCanvas"</code>, now used by the style <code>"cobalt"</code> (CARTO basemaps require an API key)</li>
 <li>layers of extension packages also work when the package is not attached, e.g. <code><a href="https://r-tmap.github.io/tmap.glyphs/reference/tm_donuts.html">tmap.glyphs::tm_donuts()</a></code>
@@ -144,7 +146,19 @@
 <li>view mode: a single basemap is no longer a radio button when data layers use <code>group.control = "radio"</code> (it hid the data layers)</li>
 <li>fixed view mode legends (for <code>group.control = "radio"</code>/<code>"check"</code>) not showing when the widget first renders inside a hidden container, e.g. an inactive Quarto/bslib dashboard tab (<a href="https://github.com/r-tmap/tmap/issues/1256" class="external-link">#1256</a>)</li>
 <li>fixed <code>fancy_breaks()</code> error (“missing value where TRUE/FALSE needed”) when a numeric column with <code>NA</code> uses large values that trigger the <code>big.num.abbr</code> abbreviation path, e.g. when formatting popups in view mode (<a href="https://github.com/r-tmap/tmap/issues/1259" class="external-link">#1259</a>)</li>
-<li>fixed partial matching</li>
+<li>fixed partial matching (<a href="https://github.com/r-tmap/tmap/issues/1257" class="external-link">#1257</a>)</li>
+<li>fixed: a user-specified <code>value.na</code> is used instead of the missing-value color of a cols4all palette (<a href="https://github.com/r-tmap/tmap/issues/1201" class="external-link">#1201</a>)</li>
+<li>
+<code><a href="../reference/tm_layout.html">tm_style()</a></code> shows a message when it resets options that were set before it (<a href="https://github.com/r-tmap/tmap/issues/1215" class="external-link">#1215</a>)</li>
+<li>fixed: broken graticule lines, e.g. in <code><a href="../reference/tm_minimap.html">tm_minimap()</a></code> (<a href="https://github.com/r-tmap/tmap/issues/1261" class="external-link">#1261</a>)</li>
+<li>inset maps: redundant margins removed (<a href="https://github.com/r-tmap/tmap/issues/1264" class="external-link">#1264</a>)</li>
+<li>fixed: <code><a href="../reference/tm_inset.html">tm_inset()</a></code> with an orthographic map (<a href="https://github.com/r-tmap/tmap/issues/1265" class="external-link">#1265</a>)</li>
+<li>fixed: warning when a basemap is retrieved from the cache (<a href="https://github.com/r-tmap/tmap/issues/1266" class="external-link">#1266</a>)</li>
+<li>fixed: bounding boxes of global maps in projections such as Robinson and orthographic (<a href="https://github.com/r-tmap/tmap/issues/1267" class="external-link">#1267</a>)</li>
+<li>fixed: legends of map variables called <code>height</code>, e.g. of <code><a href="https://r-tmap.github.io/tmap.mapgl/reference/tm_polygons_3d.html">tm_polygons_3d()</a></code>
+</li>
+<li>fixed: spurious deprecation messages in <code><a href="../reference/tm_symbols.html">tm_markers()</a></code> and <code><a href="../reference/tm_circles.html">tm_circles()</a></code>
+</li>
 <li>view mode: the legend of <code>tm_scale_intervals(label.style = "continuous")</code> shows one solid block per class (equal size, as in plot mode) with the breaks labeled at the block boundaries, also in landscape orientation (it used to be a blended gradient with the breaks placed by value)</li>
 <li>
 <code><a href="../reference/tmap_save.html">tmap_save()</a></code>: argument <code>in.iframe</code> deprecated (and ignored), and <strong>widgetframe</strong> removed from Suggests because of a known security vulnerability (<a href="https://github.com/r-tmap/tmap/issues/1268" class="external-link">#1268</a>)</li>

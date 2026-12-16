@@ -19,8 +19,11 @@ tm_crs(crs = NA, property = NA, bbox = NULL, ...)
   Map projection (CRS). Can be set to an `crs` object (see
   [`sf::st_crs()`](https://r-spatial.github.io/sf/reference/st_crs.html)),
   a proj4string, an EPSG number, the value `"auto"` (automatic crs
-  recommendation), or one the the following generic projections:
-  `c("laea", "aeqd", "utm", "pconic", "eqdc", "stere")`. See details.
+  recommendation), one the the following generic projections:
+  `c("laea", "aeqd", "utm", "pconic", "eqdc", "stere")`, or a custom map
+  projection (see
+  [`tmap_crs_custom()`](https://r-tmap.github.io/tmap/reference/tmap_crs_custom.md)),
+  e.g. from the **myriahedral** package. See details.
 
 - property:
 
