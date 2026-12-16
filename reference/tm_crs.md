@@ -9,7 +9,7 @@ work-in-progress.
 ## Usage
 
 ``` r
-tm_crs(crs = NA, property = NA, bbox = NULL, transition = FALSE, ...)
+tm_crs(crs = NA, property = NA, bbox = NULL, animate = FALSE, ...)
 ```
 
 ## Arguments
@@ -42,7 +42,7 @@ tm_crs(crs = NA, property = NA, bbox = NULL, transition = FALSE, ...)
   whole earth, unlike
   [`sf::st_bbox()`](https://r-spatial.github.io/sf/reference/st_bbox.html)).
 
-- transition:
+- animate:
 
   Should the transition toward the map projection be animated? Only for
   custom map projections that support it (see

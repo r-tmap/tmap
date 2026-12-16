@@ -61,9 +61,9 @@ as_tmap_crs(x, ...)
   projection (made with `tmap_crs_custom()`) for stage `t` of a
   transition toward this map projection. At `t = 1`, it should be
   equivalent to this map projection. All stages should use the same
-  `crs`. Used to animate the transition (see the argument `transition`
-  of [`tm_crs()`](https://r-tmap.github.io/tmap/reference/tm_crs.md)),
-  e.g. the unfolding of a myriahedral projection.
+  `crs`. Used to animate the transition (see the argument `animate` of
+  [`tm_crs()`](https://r-tmap.github.io/tmap/reference/tm_crs.md)), e.g.
+  the unfolding of a myriahedral projection.
 
 - x:
 
