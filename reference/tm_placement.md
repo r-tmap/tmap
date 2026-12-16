@@ -152,7 +152,7 @@ Africa = World[World$continent == "Africa", ]
 tm_shape(Africa, crs = "+proj=robin") +
   tm_polygons("HPI", fill.legend = tm_legend_hide()) +
   tm_labels("name", size = 0.6)
-#> [labels] 4 labels could not be moved outside: not enough free space near their
+#> [labels] 3 labels could not be moved outside: not enough free space near their
 #> features
 #> ℹ Add space around the map with e.g. `tm_layout(inner.margins = c(0.02, 0.1,
 #>   0.02, 0.1))` (bottom, left, top, right)
