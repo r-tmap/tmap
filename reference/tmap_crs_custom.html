@@ -127,7 +127,8 @@ The result can be used as <code>crs</code> in <code><a href="tm_crs.html">tm_crs
 <span>  boundary <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  transition <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  transition <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  back <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">as_tmap_crs</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -171,6 +172,14 @@ transition toward this map projection. At <code>t = 1</code>, it should be equiv
 to this map projection. All stages should use the same <code>crs</code>. Used to
 animate the transition (see the argument <code>animate</code> of <code><a href="tm_crs.html">tm_crs()</a></code>), e.g.
 the unfolding of a myriahedral projection.</p></dd>
+
+
+<dt id="arg-back">back<a class="anchor" aria-label="anchor" href="#arg-back"></a></dt>
+<dd><p>An <code>sfc</code> polygon, in the output coordinates of <code>fun</code>, that
+covers the parts of the earth that are seen from the back, e.g. the inside
+of a polyhedron while it is unfolded. It is drawn as a shade over all
+layers (see the options <code>earth_back.color</code> and <code>earth_back.alpha</code> of
+<code><a href="tm_layout.html">tm_layout()</a></code>). Mainly useful for the stages of a <code>transition</code>.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>

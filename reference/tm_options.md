@@ -306,6 +306,8 @@ tm_options(
   earth_boundary,
   earth_boundary.color,
   earth_boundary.lwd,
+  earth_back.color,
+  earth_back.alpha,
   earth_datum,
   space,
   space.color,
@@ -1686,6 +1688,14 @@ tm_options(
 
   The line width of the earth_boundary. See
   [`graphics::par`](https://rdrr.io/r/graphics/par.html), option 'lwd'.
+
+- earth_back.color, earth_back.alpha:
+
+  Color and alpha transparency of the shade over the parts of the earth
+  that are seen from the back, e.g. the inside of a myriahedral
+  projection while it is unfolded (see the argument `back` of
+  [`tmap_crs_custom()`](https://r-tmap.github.io/tmap/reference/tmap_crs_custom.md)).
+  Use `earth_back.alpha = 0` to omit the shade.
 
 - earth_datum:
 

@@ -414,6 +414,8 @@ is identical but exposes only the layout-related options.</p>
 <span>  <span class="va">earth_boundary</span>,</span>
 <span>  <span class="va">earth_boundary.color</span>,</span>
 <span>  <span class="va">earth_boundary.lwd</span>,</span>
+<span>  <span class="va">earth_back.color</span>,</span>
+<span>  <span class="va">earth_back.alpha</span>,</span>
 <span>  <span class="va">earth_datum</span>,</span>
 <span>  <span class="va">space</span>,</span>
 <span>  <span class="va">space.color</span>,</span>
@@ -1630,6 +1632,13 @@ adjusted to the size of the device divided by the number of columns and rows.</p
 
 <dt id="arg-earth-boundary-lwd">earth_boundary.lwd<a class="anchor" aria-label="anchor" href="#arg-earth-boundary-lwd"></a></dt>
 <dd><p>The line width of the earth_boundary. See <code><a href="https://rdrr.io/r/graphics/par.html" class="external-link">graphics::par</a></code>, option 'lwd'.</p></dd>
+
+
+<dt id="arg-earth-back-color-earth-back-alpha">earth_back.color, earth_back.alpha<a class="anchor" aria-label="anchor" href="#arg-earth-back-color-earth-back-alpha"></a></dt>
+<dd><p>Color and alpha transparency of the
+shade over the parts of the earth that are seen from the back, e.g. the
+inside of a myriahedral projection while it is unfolded (see the argument
+<code>back</code> of <code><a href="tmap_crs_custom.html">tmap_crs_custom()</a></code>). Use <code>earth_back.alpha = 0</code> to omit the shade.</p></dd>
 
 
 <dt id="arg-earth-datum">earth_datum<a class="anchor" aria-label="anchor" href="#arg-earth-datum"></a></dt>

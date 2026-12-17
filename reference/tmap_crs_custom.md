@@ -17,7 +17,8 @@ tmap_crs_custom(
   boundary = NULL,
   data = NULL,
   crs = NULL,
-  transition = NULL
+  transition = NULL,
+  back = NULL
 )
 
 as_tmap_crs(x, ...)
@@ -64,6 +65,15 @@ as_tmap_crs(x, ...)
   `crs`. Used to animate the transition (see the argument `animate` of
   [`tm_crs()`](https://r-tmap.github.io/tmap/reference/tm_crs.md)), e.g.
   the unfolding of a myriahedral projection.
+
+- back:
+
+  An `sfc` polygon, in the output coordinates of `fun`, that covers the
+  parts of the earth that are seen from the back, e.g. the inside of a
+  polyhedron while it is unfolded. It is drawn as a shade over all
+  layers (see the options `earth_back.color` and `earth_back.alpha` of
+  [`tm_layout()`](https://r-tmap.github.io/tmap/reference/tm_layout.md)).
+  Mainly useful for the stages of a `transition`.
 
 - x:
 
