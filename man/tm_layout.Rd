@@ -58,6 +58,8 @@ tm_layout(
   earth_boundary,
   earth_boundary.color,
   earth_boundary.lwd,
+  earth_back.color,
+  earth_back.alpha,
   earth_datum,
   space,
   space.color,
@@ -173,6 +175,11 @@ adjusted to the size of the device divided by the number of columns and rows.}
 \item{earth_boundary.color}{The color of the earth_boundary.}
 
 \item{earth_boundary.lwd}{The line width of the earth_boundary. See \code{graphics::par}, option 'lwd'.}
+
+\item{earth_back.color, earth_back.alpha}{Color and alpha transparency of the
+shade over the parts of the earth that are seen from the back, e.g. the
+inside of a myriahedral projection while it is unfolded (see the argument
+\code{back} of \code{\link[=tmap_crs_custom]{tmap_crs_custom()}}). Use \code{earth_back.alpha = 0} to omit the shade.}
 
 \item{earth_datum}{Earth datum}
 

@@ -694,6 +694,8 @@
 		earth_boundary = FALSE,
 		earth_boundary.color = NA,
 		earth_boundary.lwd = 1,
+		earth_back.color = "black",
+		earth_back.alpha = 0.4,
 		earth_datum = "OGC:CRS84",
 		space = TRUE,
 		space.color = "#ffffff",

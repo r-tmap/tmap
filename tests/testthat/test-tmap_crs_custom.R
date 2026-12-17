@@ -75,3 +75,13 @@ test_that("the transition toward a custom crs can be animated", {
 	expect_no_error(suppressMessages(tmap_animation(m, filename = f, width = 300, height = 200, dpi = 72)))
 	expect_true(file.exists(f))
 })
+
+test_that("the back of the earth can be shaded", {
+	data(World, package = "tmap", envir = environment())
+	back = sf::st_sfc(sf::st_polygon(list(rbind(c(0, 0), c(90, 0), c(90, 45), c(0, 0)))))
+	cc = tmap_crs_custom(crs_mirror()$fun, name = "Mirror", back = back)
+	expect_equal(sf::st_crs(cc$back), cc$crs)
+	expect_no_error(print(tm_shape(World) + tm_polygons() + tm_crs(cc)))
+	expect_no_error(print(tm_shape(World) + tm_polygons() + tm_crs(cc) + tm_layout(earth_back.color = "navy", earth_back.alpha = 0.2)))
+	expect_no_error(print(tm_shape(World) + tm_polygons() + tm_crs(cc) + tm_layout(earth_back.alpha = 0)))
+})

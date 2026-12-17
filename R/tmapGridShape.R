@@ -104,6 +104,15 @@ tmapGridOverlay = function(bbx, facet_row, facet_col, facet_page, o) {
 			grid::addGrob(space_fill, paste0("gt_facet_", rc_text))
 	}
 
+	# custom crs (see tmap_crs_custom): shade over the parts of the earth seen from the back
+	back = o$crs_custom4$back
+	if (!is.null(back) && !all(sf::st_is_empty(back)) && !is.na(o$earth_back.color) && o$earth_back.alpha > 0) {
+		fbbx = bb_asp(bbx, g$fasp)
+		gback = sf::st_as_grob(sf::st_union(back), gp = grid::gpar(fill = o$earth_back.color, col = NA, alpha = o$earth_back.alpha), name = "earth_back", vp = grid::viewport(xscale = fbbx[c(1,3)], yscale = fbbx[c(2,4)]))
+		gt = gt |>
+			grid::addGrob(gback, paste0("gt_facet_", rc_text))
+	}
+
 	if (o$earth_boundary) {
 		gt = gt |>
 			grid::addGrob(boundary, paste0("gt_facet_", rc_text))

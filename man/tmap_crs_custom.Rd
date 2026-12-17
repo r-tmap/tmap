@@ -11,7 +11,8 @@ tmap_crs_custom(
   boundary = NULL,
   data = NULL,
   crs = NULL,
-  transition = NULL
+  transition = NULL,
+  back = NULL
 )
 
 as_tmap_crs(x, ...)
@@ -40,6 +41,12 @@ transition toward this map projection. At \code{t = 1}, it should be equivalent
 to this map projection. All stages should use the same \code{crs}. Used to
 animate the transition (see the argument \code{animate} of \code{\link[=tm_crs]{tm_crs()}}), e.g.
 the unfolding of a myriahedral projection.}
+
+\item{back}{An \code{sfc} polygon, in the output coordinates of \code{fun}, that
+covers the parts of the earth that are seen from the back, e.g. the inside
+of a polyhedron while it is unfolded. It is drawn as a shade over all
+layers (see the options \code{earth_back.color} and \code{earth_back.alpha} of
+\code{\link[=tm_layout]{tm_layout()}}). Mainly useful for the stages of a \code{transition}.}
 
 \item{x}{An object that represents a map projection.}
 

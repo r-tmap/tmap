@@ -21,6 +21,11 @@
 #' @param boundary An `sfc` polygon, in the output coordinates of `fun`, that
 #'   represents the whole earth. Used for `bbox = "FULL"` (see [tm_crs()]) and
 #'   for the option `earth_boundary` (see [tm_layout()]).
+#' @param back An `sfc` polygon, in the output coordinates of `fun`, that
+#'   covers the parts of the earth that are seen from the back, e.g. the inside
+#'   of a polyhedron while it is unfolded. It is drawn as a shade over all
+#'   layers (see the options `earth_back.color` and `earth_back.alpha` of
+#'   [tm_layout()]). Mainly useful for the stages of a `transition`.
 #' @param data Any other data to store in the object, e.g. the parameters of
 #'   the map projection.
 #' @param crs The (local) crs of the output of `fun`, a [sf::st_crs()] object.
@@ -43,7 +48,7 @@
 #'   default method returns `x` unchanged.
 #' @seealso [tm_crs()]
 #' @export
-tmap_crs_custom = function(fun, name = "Custom", boundary = NULL, data = NULL, crs = NULL, transition = NULL) {
+tmap_crs_custom = function(fun, name = "Custom", boundary = NULL, data = NULL, crs = NULL, transition = NULL, back = NULL) {
 	if (!is.function(fun)) cli::cli_abort("{.arg fun} should be a function")
 	if (!is.null(transition) && !is.function(transition)) cli::cli_abort("{.arg transition} should be a function")
 	crs = if (is.null(crs)) crs_custom_engcrs(name) else sf::st_crs(crs)
@@ -52,7 +57,12 @@ tmap_crs_custom = function(fun, name = "Custom", boundary = NULL, data = NULL, c
 		sf::st_crs(boundary) = NA
 		sf::st_crs(boundary) = crs
 	}
-	structure(list(fun = fun, name = name, crs = crs, boundary = boundary, data = data, transition = transition, animate = FALSE), class = "tmap_crs_custom")
+	if (!is.null(back)) {
+		back = sf::st_geometry(back)
+		sf::st_crs(back) = NA
+		sf::st_crs(back) = crs
+	}
+	structure(list(fun = fun, name = name, crs = crs, boundary = boundary, back = back, data = data, transition = transition, animate = FALSE), class = "tmap_crs_custom")
 }
 
 #' @rdname tmap_crs_custom
