@@ -55,8 +55,6 @@ tm_shape(World) +
 tm_crs(4326) +
 tm_grid(n.x = 16, n.y = 8) +
 tm_title("Latitude/longitude (4326) coordinates")
-#> [tip] Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.
-#> This message is displayed once per session.
 ```
 
 ![](foundations_crs_files/figure-html/unnamed-chunk-5-1.png)
@@ -77,6 +75,8 @@ World_polygons$area = sf::st_area(World_polygons)
 tm_shape(World_polygons) +
   tm_cartogram_ncont(size = "area", fill = "gold", options = opt_tm_cartogram_ncont(expansion = 0.4)) +
 tm_title("Polygons shrunk to real area sizes")
+#> [tip] Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.
+#> This message is displayed once per session.
 #> Warning: tm_cartogram requires projected coordinates, not longlat degrees. A
 #> projected CRS can be specified in tm_shape (argument crs)
 #> Cartogram in progress...

@@ -34,10 +34,7 @@ tm_shape(NLD_muni) +
     tm_title("Population share with (applied) university degree in 2022") +
     tm_credits("Statistics Netherlands (CBS)") +
     tm_minimap(position = c("left", "top"))
-#> [tip] Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.
 #> Linking to GEOS 3.14.1, GDAL 3.12.2, PROJ 9.7.1; sf_use_s2() is FALSE
-#> 
-#> This message is displayed once per session.
 ```
 
 ![](adv_inset_maps_files/figure-html/unnamed-chunk-3-1.png)

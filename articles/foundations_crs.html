@@ -181,9 +181,7 @@
 <span>  <span class="fu"><a href="../reference/tm_polygons.html">tm_polygons</a></span><span class="op">(</span><span class="st">"gold"</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_crs.html">tm_crs</a></span><span class="op">(</span><span class="fl">4326</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_grid.html">tm_grid</a></span><span class="op">(</span>n.x <span class="op">=</span> <span class="fl">16</span>, n.y <span class="op">=</span> <span class="fl">8</span><span class="op">)</span> <span class="op">+</span></span>
-<span><span class="fu"><a href="../reference/tm_title.html">tm_title</a></span><span class="op">(</span><span class="st">"Latitude/longitude (4326) coordinates"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">[tip]</span> Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.</span></span>
-<span><span class="co">#&gt; <span style="color: #555555;">This message is displayed once per session.</span></span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/tm_title.html">tm_title</a></span><span class="op">(</span><span class="st">"Latitude/longitude (4326) coordinates"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="foundations_crs_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%"></p>
 <p>However, this is not a good map because areas near the poles are too large (and therefore overemphasized).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -198,6 +196,8 @@
 <span><span class="fu"><a href="../reference/tm_shape.html">tm_shape</a></span><span class="op">(</span><span class="va">World_polygons</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://r-tmap.github.io/tmap.cartogram/reference/tm_cartogram.html">tm_cartogram_ncont</a></span><span class="op">(</span>size <span class="op">=</span> <span class="st">"area"</span>, fill <span class="op">=</span> <span class="st">"gold"</span>, options <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap.cartogram/reference/tm_cartogram.html">opt_tm_cartogram_ncont</a></span><span class="op">(</span>expansion <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="../reference/tm_title.html">tm_title</a></span><span class="op">(</span><span class="st">"Polygons shrunk to real area sizes"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">[tip]</span> Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.</span></span>
+<span><span class="co">#&gt; <span style="color: #555555;">This message is displayed once per session.</span></span></span>
 <span><span class="co">#&gt; Warning: tm_cartogram requires projected coordinates, not longlat degrees. A</span></span>
 <span><span class="co">#&gt; projected CRS can be specified in tm_shape (argument crs)</span></span>
 <span><span class="co">#&gt; Cartogram in progress...</span></span></code></pre></div>
