@@ -17,6 +17,7 @@
 - added `tmap_crs_custom()`: map projections that PROJ does not support, e.g. myriahedral projections of the **myriahedral** package. See `tmap_crs_custom()`
 - `tm_crs(animate = TRUE)` animates the transition toward a custom map projection, e.g. the unfolding of a myriahedral projection. See `tm_crs()`
 - custom map projections can shade the back of the earth, e.g. the inside of an unfolding polyhedron, styled with `earth_back.color` and `earth_back.alpha`. See `tmap_crs_custom()`
+- fixed: the tip to use a map projection was also shown when `tm_crs()` was specified
 - added `api` to `tm_tiles()`, e.g. for CARTO label tiles
 - added basemap `"Esri.WorldDarkGrayCanvas"`, now used by the style `"cobalt"` (CARTO basemaps require an API key)
 - layers of extension packages also work when the package is not attached, e.g. `tmap.glyphs::tm_donuts()`

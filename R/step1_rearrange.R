@@ -275,7 +275,7 @@ step1_rearrange = function(tmel, knit_opts) {
 		crs_step4 = o$crs_basemap
 	}
 
-	crs_step3 = if (any_data_layer) get_crs(tms, is_auto = identical(crs_step4, "auto"), crs_extra = o$crs_extra, crs_global = o$crs_global, basemaps_defined = basemaps_defined) else NA
+	crs_step3 = if (any_data_layer) get_crs(tms, is_auto = identical(crs_step4, "auto"), crs_extra = o$crs_extra, crs_global = o$crs_global, basemaps_defined = basemaps_defined, crs_defined = crs_opt_defined) else NA
 
 	if (is_crs_custom(crs_step3)) {
 		crs_custom3 = crs_step3
@@ -427,7 +427,7 @@ get_main_ids = function(tmo) {
 }
 
 
-get_crs = function(tms, is_auto, crs_extra, crs_global, basemaps_defined) {
+get_crs = function(tms, is_auto, crs_extra, crs_global, basemaps_defined, crs_defined = FALSE) {
 	if (is.character(tms$shp)) return(sf::st_crs(4326))
 	if (is.na(sf::st_crs(tms$shp))) return(sf::st_crs("ENGCRS[\"Cartesian (Meter)\",\n    EDATUM[\"Local Datum\"],\n    CS[Cartesian,2],\n        AXIS[\"x\",east,\n            ORDER[1],\n            LENGTHUNIT[\"Meter\",1]],\n        AXIS[\"y\",north,\n            ORDER[2],\n            LENGTHUNIT[\"Meter\",1]]]"))
 	if (is.null(tms$crs)) {
@@ -436,7 +436,8 @@ get_crs = function(tms, is_auto, crs_extra, crs_global, basemaps_defined) {
 		if (is_ll && is_auto) {
 			auto_crs(tms$shp, crs_extra = crs_extra, crs_global = crs_global)
 		} else {
-			if (is_ll && !basemaps_defined) {
+			# no tip when the map crs is specified (e.g. with tm_crs())
+			if (is_ll && !basemaps_defined && !crs_defined) {
 				if (inherits(tms$shp, "sf") && consider_global(tms$shp)) {
 					message_crs_ll()
 				}
