@@ -123,7 +123,7 @@ tmap_animation <- function(tm, filename = NULL, width = NA, height = NA, dpi = N
 	fps = .TMAP$animation$fps
 	play = .TMAP$animation$play
 
-	files <- list.files(path = d, pattern = "^plot[0-9]{3}\\.png$", full.names = TRUE)
+	files = animation_frame_files(d)
 
 	if (play == "pingpong") files = c(files, rev(files))
 
@@ -132,6 +132,11 @@ tmap_animation <- function(tm, filename = NULL, width = NA, height = NA, dpi = N
 	}
 
 	do.call(create_animation, c(list(filename = filename, files, width = width, height = height, fps = fps, loop = (play != "once"), progress = progress, gif = gif, showAni = showAni), args))
+}
+
+animation_frame_files = function(dir) {
+	files = list.files(dir, pattern = "^plot[0-9]+\\.png$")
+	file.path(dir, files[order(nchar(files), files)])
 }
 
 create_animation = function(filename, files, width = NA, height = NA, fps = 2, loop = TRUE, progress = FALSE, gif = TRUE, showAni = FALSE, dpr = 2, knit = FALSE, knit_opts = NULL, ...) {
