@@ -72,8 +72,9 @@ tmap_animation <- function(tm, filename = NULL, width = NA, height = NA, dpi = N
 
 
 	# create plots
-	d <- paste(tempdir(), "/tmap_plots", sep="/")
-	dir.create(d, showWarnings = FALSE)
+	d <- tempfile("tmap_plots")
+	dir.create(d)
+	on.exit(unlink(d, recursive = TRUE), add = TRUE)
 
 	if (progress) cat("Creating frames\n")
 
@@ -170,9 +171,6 @@ create_animation = function(filename, files, width = NA, height = NA, fps = 2, l
 				  args))
 	}
 
-
-	# cleaning up plots
-	unlink(dirname(files[1]), recursive = TRUE)
 
 	if (showAni) {
 		file_base64 <- base64enc::dataURI(file = filename, mime = "image/gif")

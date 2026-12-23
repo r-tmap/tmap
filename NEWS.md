@@ -47,6 +47,7 @@
 - bivariate legend: the legend is widened when `xlab` is wider than the item columns (it used to run outside the legend frame)
 - bivariate legend: column labels of intervals are abbreviated by their lower bound if it fits (e.g. "10 - 40" => "10" instead of "1"), and no message about abbreviated labels when the labels are not shortened (e.g. "L", "M", "H")
 - fixed: animations dropped all frames after the first 999
+- fixed: frames of an interrupted animation could end up in the next one
 
 # tmap 4.4-1
 
