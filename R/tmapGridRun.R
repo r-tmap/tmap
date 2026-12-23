@@ -3,8 +3,9 @@ tmapGridRun = function(o, q, show, knit, knit_opts, args) {
 
 	if (show) {
 		if (o$show_gif_ani) {
-			d <- paste(tempdir(), "/tmap_plots", sep="/")
-			dir.create(d, showWarnings = FALSE)
+			d <- tempfile("tmap_plots")
+			dir.create(d)
+			on.exit(unlink(d, recursive = TRUE), add = TRUE)
 			devsize = c(grid::convertWidth(grid::unit(1, "npc"), unitTo = "inch", valueOnly = TRUE) * 72 * o$dpr,
 						grid::convertHeight(grid::unit(1, "npc"), unitTo = "inch", valueOnly = TRUE) * 72 * o$dpr)
 		}
@@ -42,7 +43,7 @@ tmapGridRun = function(o, q, show, knit, knit_opts, args) {
 	if (length(gts) == 1) gts = gts[[1]]
 
 	if (show && o$show_gif_ani) {
-		files = list.files(path = d, pattern = "^plot[0-9]{3}\\.png$", full.names = TRUE)
+		files = animation_frame_files(d)
 		if (o$play == "pingpong") files = c(files, rev(files))
 		filename = tempfile(fileext = ".gif")
 		create_animation(filename = filename, files = files, width = devsize[1], height = devsize[2], delay = NA, fps = o$fps, loop = o$play != "once", progress = FALSE, gif = TRUE, showAni = TRUE, dpr = o$dpr, knit = knit, knit_opts = knit_opts)
